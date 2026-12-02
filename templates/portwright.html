@@ -1,8 +1,10 @@
 {% extends "base.html" %}
 {#- /portwright: the product page, made from the datasheet (hw b153_portwright/spec/datasheet/b153_datasheet.typ,
-    Preview 0.2). The tables come from data/portwright.toml, a copy of the datasheet's; the copy here says only what the
-    datasheet, the P2534 README and portwright's FEATURES.md say. What the datasheet marks tbd or planned stays
-    marked. The page's own styles are static/css/portwright.css, inlined here like site.css in base.html. -#}
+    Preview 0.3, rev B). The tables come from data/portwright.toml, a copy of the datasheet's; the copy here says only
+    what the datasheet, the P2534 README and portwright's FEATURES.md say. What the datasheet marks tbd or planned stays
+    marked. The spec and pinout tables sit in tabs (static/js/site.js, [data-tabs]); without the script every panel
+    shows stacked under its title. The page's own styles are static/css/portwright.css, inlined here like site.css in
+    base.html. -#}
 {% block head -%}
 {%- set hero = "img/boards/b153-portwright/b153_hero" %}
 <link rel="preload" as="image" type="image/avif" fetchpriority="high" imagesrcset="{% for w in [640, 1280, 1920] %}{{ get_url(path=hero ~ '-' ~ w ~ '.avif') }} {{ w }}w{% if not loop.last %}, {% endif %}{% endfor %}" imagesizes="(max-width: 52rem) calc(100vw - 2rem), 34rem">
@@ -18,23 +20,23 @@
   <div class="hero-text">
     {{ <vh.label text="B153 · Portwright" /> }}
     <h1 class="v-hero">One cable to your <span class="hl">board</span></h1>
-    <p class="v-lead">Portwright sits between your computer and a device with a USB-C port. A USB 2.0 hub, an STM32G0B1 microcontroller and a set of switches give software full control over the device's power, its USB data lines and its sideband pins. Flashing, logging and power cycling become one cable and a script.</p>
-    <p class="pw-when"><span class="v-badge v-accent">Coming Q1–Q2 2027</span> on CrowdSupply</p>
+    <p class="v-lead">Portwright sits between your computer and a device with a USB-C port. A four-port USB 2.0 hub, an STM32G0B1 microcontroller and a set of switches give software full control over the device's power, its USB data lines and its sideband pins. Flashing, logging and power cycling become one cable and a script.</p>
+    <p class="pw-when"><span class="v-badge v-accent">Coming spring 2027</span> on Crowd Supply</p>
     <div class="ctas">
       <a class="v-btn v-primary" href="#notify">Get notified</a>
       <a class="v-btn" href="#specs">Read the datasheet</a>
     </div>
     <p class="draft-note">{{ draft | safe }} Copy not yet read by Marketing and PM. Specifications from the datasheet, {{ d.datasheet }}; the PDF is coming.</p>
   </div>
-  {{ <vh.fig stem="img/boards/b153-portwright/b153_hero" widths={[640, 1280, 1920]} sizes="(max-width: 52rem) calc(100vw - 2rem), 34rem" alt="Portwright, the B153 board, three-quarter view" n="1" caption="B153 Portwright · rev A (render)" cls="hero-fig" eager={true} /> }}
+  {{ <vh.fig stem="img/boards/b153-portwright/b153_hero" widths={[640, 1280, 1920]} sizes="(max-width: 52rem) calc(100vw - 2rem), 34rem" alt="Portwright, the B153 board, three-quarter view" n="1" caption="B153 Portwright · rev B (render)" cls="hero-fig" eager={true} /> }}
 </section>
 
 {{ <vh.trace sig="usb" from={74} to={16} label="USB 2.0" /> }}
 
 {% <vh.section label="Why" n="01" id="why" title="One cable instead of a small test rack"> %}
 <div class="pw-two">
-<p>A device with a USB-C port usually reaches the bench through several boxes: a cable for USB, an adapter and jumper wires for the serial console, a debug probe, a switchable supply and a meter. Each one is another cable to plug and another thing a test script can't control. Portwright puts all of it in one dongle on the device's own USB-C port, and every part of it answers to software.</p>
-<p>It is for everyone who works where code meets hardware: hardware, firmware and software engineers bringing up, debugging, testing and flashing devices with a USB-C port. It fits on a desk, in an automated test bench and on a production line, where the product's own connector becomes its test port.</p>
+<p>A device with a USB-C port usually reaches the bench through several boxes: a USB cable, a serial adapter with jumper wires, a debug probe, a switchable supply and a meter. A test script controls few of them. Portwright puts all of it in one dongle on the device's own USB-C port, and every part of it answers to software.</p>
+<p>It is for hardware, firmware and software engineers who bring up, debug, test and flash devices with a USB-C port. It fits on a desk, in a test bench and on a production line, where the product's own connector becomes its test port.</p>
 </div>
 {% </vh.section> %}
 
@@ -42,109 +44,111 @@
 
 {% <vh.section label="Features" n="02" id="features" title="What it does, and why it matters"> %}
 <div class="pw-feats">
-<article class="pw-feat" style="--sig: var(--signal-power)"><h3>VBUS switch</h3><p>Between computer and device, up to 20 V and 5 A, both directions, off at power-up.</p><p class="pw-why"><span>Why</span> Power-cycle the device from a script, and nothing reaches it until you ask.</p></article>
-<article class="pw-feat" style="--sig: var(--signal-analog)"><h3>Power meter</h3><p>VBUS voltage, current both ways, power, charge and energy totals.</p><p class="pw-why"><span>Why</span> See what the device draws while it boots, and log it beside its console.</p></article>
-<article class="pw-feat" style="--sig: var(--signal-power)"><h3>Guards in the firmware</h3><p>Voltage, current and power limits that cut VBUS on their own. A cut stays latched until the mode is written again.</p><p class="pw-why"><span>Why</span> A script that hangs, or a PD charger that renegotiates to 20 V, can't leave a 5 V device on a voltage it didn't ask for. Design target, to be tested on rev B.</p></article>
-<article class="pw-feat" style="--sig: var(--signal-usb)"><h3>USB data switch</h3><p>Connect or cut the device's D+/D− without unplugging.</p><p class="pw-why"><span>Why</span> The device disappears from the computer and re-enumerates on reconnect, without touching power.</p></article>
-<article class="pw-feat" style="--sig: var(--signal-ctrl)"><h3>SWD debug probe</h3><p>CMSIS-DAP v2 on the plug's SBU pins. Works with probe-rs, OpenOCD and pyOCD.</p><p class="pw-why"><span>Why</span> A device with SWD on its sideband pins is flashed and debugged through the same cable that powers it.</p></article>
-<article class="pw-feat" style="--sig: var(--signal-bus)"><h3>Buses on SBU, either way round</h3><p>UART, I2C, SWD, FDCAN, GPIO and ADC on the plug's SBU pins, at 1.8 or 3.3 V, with switchable pull-ups. UART, I2C and SWD swap their lines for either cable orientation.</p><p class="pw-why"><span>Why</span> The orientation is a setting, so a flipped cable is one command instead of re-plugging. Automatic TX/RX flip: {{ tbd | safe }}</p></article>
-<article class="pw-feat" style="--sig: var(--signal-bus)"><h3>Debug-accessory mode</h3><p>Switchable pull-ups on the plug's CC lines, as a USB-C debug accessory.</p><p class="pw-why"><span>Why</span> The device opens its debug path (SWD, a UART) onto the SBU pins with a few comparators or ADC pins. No PD controller needed.</p></article>
-<article class="pw-feat" style="--sig: var(--signal-usb)"><h3>USB 2.0 Hi-Speed hub</h3><p>The device under test and the on-board MCU on one cable. USB on the header and on the plug's SBU pins: {{ tbd | safe }}</p><p class="pw-why"><span>Why</span> The device's own USB keeps its 480 Mbit/s, and the dongle's control traffic takes little of it.</p></article>
-<article class="pw-feat" style="--sig: var(--signal-bus)"><h3>Header with a relay</h3><p>4 protected GPIO with UART, I2C, SPI, FDCAN and ADC, 3.3 V out, switched VBUS and an isolated relay.</p><p class="pw-why"><span>Why</span> The relay presses a reset button, a boot strap or a power key on the device.</p></article>
-<article class="pw-feat" style="--sig: var(--signal-power)"><h3>USB Power Delivery</h3><p>A PD controller on each port, each a source or a sink. The PD stack in the firmware is planned for v1.0.</p><p class="pw-why"><span>Why</span> A small PD test tool: watch a contract, ask for another voltage, see the meter follow.</p></article>
-<article class="pw-feat" style="--sig: var(--signal-ctrl)"><h3>Safe by default</h3><p>Every enable has a pull-down. Plug VBUS, the header's VBUS_SW and the relay are off at power-up, after a reset and while the MCU is halted.</p><p class="pw-why"><span>Why</span> The hardware holds the safe state, not the firmware.</p></article>
-<article class="pw-feat" style="--sig: var(--signal-usb)"><h3>One typed API</h3><p>Rust library, Python wheel, the <code>pw</code> CLI and the {{ <vh.ref name="IOWeaver" /> }} GUI over the same API.</p><p class="pw-why"><span>Why</span> Every tool sees the same functions and the same checks, and always matches the firmware.</p></article>
+<article class="pw-feat" style="--sig: var(--signal-power)"><h3>VBUS switch with guards</h3><p>Up to 20 V and 5 A, both directions, off until asked. Firmware limits, a comparator cut in microseconds and a hardware current limit.</p><p class="pw-why"><span>Why</span> Power-cycle the device from a script, and a PD charger that jumps to 20 V can't reach a 5 V device.</p></article>
+<article class="pw-feat" style="--sig: var(--signal-analog)"><h3>Power meter</h3><p>Current both ways, VBUS on both ports, power, charge and energy totals.</p><p class="pw-why"><span>Why</span> See what the device draws while it boots, and log it beside its console.</p></article>
+<article class="pw-feat" style="--sig: var(--signal-usb)"><h3>Four-port USB 2.0 hub</h3><p>Hi-Speed ports for the MCU, the device, the header and the SBU pins. A data switch cuts the device's D+/D−.</p><p class="pw-why"><span>Why</span> The device re-enumerates on demand without losing power.</p></article>
+<article class="pw-feat" style="--sig: var(--signal-ctrl)"><h3>SWD debug probe</h3><p>CMSIS-DAP v2 on the plug's SBU pins, for targets at 1.2 to 3.3 V. Works with probe-rs, OpenOCD and pyOCD.</p><p class="pw-why"><span>Why</span> The device is flashed and debugged through the cable that powers it.</p></article>
+<article class="pw-feat" style="--sig: var(--signal-bus)"><h3>Buses on SBU, either way round</h3><p>UART, I2C, SWD, GPIO and ADC at 1.2 to 3.3 V in either cable orientation; FDCAN in one. CC pull-ups make Portwright a USB-C debug accessory. CC and SBU withstand 24 V.</p><p class="pw-why"><span>Why</span> A flipped cable is one command, and the device needs no PD controller for its debug path.</p></article>
+<article class="pw-feat" style="--sig: var(--signal-bus)"><h3>Header with a relay</h3><p>4 IO lines that withstand ±20 V, with UART, I2C, SPI, ADC and FDCAN. USB, 3.3 V, switched VBUS and an isolated relay.</p><p class="pw-why"><span>Why</span> The relay presses a reset button or a power key on the device.</p></article>
+<article class="pw-feat" style="--sig: var(--signal-power)"><h3>USB Power Delivery</h3><p>A PD controller on each port, source or sink, a socket for a PD extension board and cable emulation. The firmware's PD stack is planned for v1.0.</p><p class="pw-why"><span>Why</span> Watch a contract, ask for another voltage, see the meter follow.</p></article>
+<article class="pw-feat" style="--sig: var(--signal-usb)"><h3>One typed API</h3><p>Rust library, Python wheel, the <code>pw</code> CLI and the {{ <vh.ref name="IOWeaver" /> }} GUI over the same API.</p><p class="pw-why"><span>Why</span> Every tool has the same checks and matches the firmware.</p></article>
 </div>
 {% </vh.section> %}
 
 {{ <vh.trace sig="usb" from={60} to={84} label="D+ / D−" /> }}
 
 {% <vh.section label="Block diagram" n="03" id="diagram" title="What is on the board"> %}
-<figure class="fig pw-diagram"><div class="fig-frame"><div class="bd-scroll" tabindex="0" role="group" aria-label="Block diagram, scrolls sideways on small screens">{% include "partials/portwright-overview.html" %}</div></div><figcaption><span class="fig-no">FIG. 2</span>Portwright overview, from the datasheet. Dashed: not settled yet ({{ tbd | safe }}).</figcaption></figure>
+<figure class="fig pw-diagram"><div class="fig-frame"><div class="bd-scroll" tabindex="0" role="group" aria-label="Block diagram, scrolls sideways on small screens">{% include "partials/portwright-overview.html" %}</div></div><figcaption><span class="fig-no">FIG. 2</span>Portwright overview, rev B, from the datasheet.</figcaption></figure>
 <ul class="pw-legend" aria-label="Legend">
 <li style="--sig: var(--signal-power)">Power</li>
 <li style="--sig: var(--signal-usb)">USB</li>
 <li style="--sig: var(--signal-bus)">Buses, IO</li>
 <li style="--sig: var(--signal-ctrl)" class="pw-legend-dash">Control</li>
-<li style="--sig: var(--signal-usb)" class="pw-legend-dash">USB, tbd</li>
 </ul>
 <div class="pw-two">
-<p>The computer talks to the STM32G0B1 through port 1 of the hub. The MCU switches plug VBUS, cuts or connects the device's USB data, drives the sideband pins through a level translator and reads the power meter. Every enable has a pull-down: with the MCU in reset or halted, everything that could reach the device is off.</p>
-<p>VBUS passes through a bidirectional load switch with a current shunt, so the computer can power the device or the device can feed the computer. Portwright itself runs from whichever side has VBUS (a diode OR into a 4.5 to 40 V buck converter), so it keeps working while plug VBUS is off, and a self-powered device can keep it alive.</p>
+<p>The computer talks to the STM32G0B1 through port 1 of the hub. The MCU switches VBUS and the device's USB data, drives the sideband pins and reads the meter. With the MCU in reset or halted, pull resistors hold everything off.</p>
+<p>Portwright runs from whichever side has VBUS, through a diode OR, a 3.8&nbsp;V buck converter and a 3.3&nbsp;V regulator. It keeps working while plug VBUS is off.</p>
 </div>
-<h3 class="pw-h3" id="fitted">What is fitted</h3>
-<p class="v-muted section-lead">Which of the extra USB paths the board ships with is not settled yet. Those show {{ tbd | safe }}.</p>
-<div class="v-table-wrap"><table class="v-table pw-table pw-kv">
-<thead><tr><th scope="col">Feature</th><th scope="col">Fitted</th></tr></thead>
-<tbody>{% for r in d.fitted %}<tr><th scope="row">{{ r[0] }}</th><td>{{ r[1] | replace(from="[tbd]", to=tbd) | safe }}</td></tr>{% endfor %}</tbody>
-</table></div>
 {% </vh.section> %}
 
 {{ <vh.trace sig="analog" from={84} to={30} label="SENSE" /> }}
 
 {% <vh.section label="Specifications" n="04" id="specs" title="Specifications"> %}
-<p class="v-muted section-lead">Electrical characteristics from the datasheet ({{ d.datasheet }}), preliminary: targets for rev B, nothing measured yet. Where a value is open ({{ tbd | safe }}), the note gives the limit of the part that sets it; the board's own limit can only be lower. The PDF datasheet is coming.</p>
-<nav class="groups pw-jump" aria-label="Specification tables">
-<p class="v-label">Tables</p>
-<ul>{% for g in d.specs %}<li><a href="#spec-{{ g.id }}">{{ g.title }}</a></li>{% endfor %}<li><a href="#spec-safe">At reset</a></li><li><a href="#spec-sbu-modes">SBU modes</a></li></ul>
-</nav>
-{%- for g in d.specs %}
+<p class="v-muted section-lead">Electrical characteristics from the datasheet ({{ d.datasheet }}), preliminary: targets for rev B, nothing measured on rev B yet. Where a value is open ({{ tbd | safe }}), the note gives the limit of the part that sets it; the board's own limit can only be lower. Values marked <em>sim</em> come from circuit simulation.</p>
+<div class="pw-tabs" data-tabs id="spec-tabs">
+<div class="tablist" role="tablist" aria-label="Specification tables" hidden>{% for t in d.tabs %}<button type="button" role="tab" id="spec-tab-{{ t[0] }}" aria-controls="spec-panel-{{ t[0] }}" aria-selected="{{ 'true' if loop.first else 'false' }}"{% if not loop.first %} tabindex="-1"{% endif %}>{{ t[1] }}</button>{% endfor %}</div>
+{%- for t in d.tabs %}
+<section class="tabpanel pw-panel" role="tabpanel" id="spec-panel-{{ t[0] }}" aria-labelledby="spec-tab-{{ t[0] }}"><h3 class="pw-panel-title">{{ t[1] }}</h3>
+{%- for g in d.specs %}{% if g.tab == t[0] %}
 <div class="pw-spec" id="spec-{{ g.id }}">
-<h3 class="pw-h3">{{ g.title }}</h3>
+<h4 class="pw-h4">{{ g.title }}</h4>
 {%- if g.note %}<p class="v-muted pw-note">{{ g.note }}</p>{% endif %}
 <table class="v-table pw-table pw-params">
 <thead><tr><th scope="col">Parameter</th><th scope="col">Min</th><th scope="col">Typ</th><th scope="col">Max</th><th scope="col">Unit</th><th scope="col">Notes</th></tr></thead>
 <tbody>{% for r in g.rows %}<tr><th scope="row">{{ r[0] | safe }}</th>{% for c in [1, 2, 3] %}<td class="v-num" data-l="{{ ['', 'Min', 'Typ', 'Max'][c] }}">{{ r[c] | replace(from="[tbd]", to=tbd) | safe }}</td>{% endfor %}<td class="pw-unit">{{ r[4] }}</td><td class="pw-notes">{{ r[5] | replace(from="[tbd]", to=tbd) | safe }}</td></tr>{% endfor %}</tbody>
 </table>
 </div>
-{%- endfor %}
-<div class="pw-spec" id="spec-safe">
-<h3 class="pw-h3">At reset, halted or unpowered</h3>
-<p class="v-muted pw-note">Every enable and select line has a pull-down, so while the MCU is in reset, halted by a debugger, or without power, the board falls back to the same safe state.</p>
-<table class="v-table pw-table pw-kv"><thead><tr><th scope="col">Part</th><th scope="col">State</th></tr></thead>
-<tbody>{% for r in d.safe_state %}<tr><th scope="row">{{ r[0] }}</th><td>{{ r[1] }}</td></tr>{% endfor %}</tbody></table>
-</div>
+{%- if g.id == "sbu" %}
 <div class="pw-spec" id="spec-sbu-modes">
-<h3 class="pw-h3">SBU modes and the cable orientation</h3>
-<p class="v-muted pw-note">USB-C plugs go in either way round, and the device's CC pins can't tell which: a device has the same 5.1 kΩ pull-down on both. The orientation is a setting instead. FDCAN has a TX pin on SBU2 only, so it works in one orientation.</p>
+<h4 class="pw-h4">SBU modes by cable orientation</h4>
+<p class="v-muted pw-note">A plain device can't tell which way the plug went in, so the orientation is a setting. The SWD probe finds it by itself; USB on SBU follows after a hub restart.</p>
 <div class="v-table-wrap"><table class="v-table pw-table pw-kv3"><thead><tr><th scope="col">Mode</th><th scope="col">Cable one way</th><th scope="col">Flipped</th></tr></thead>
 <tbody>{% for r in d.sbu_modes %}<tr><th scope="row">{{ r[0] }}</th><td>{{ r[1] }}</td><td>{{ r[2] }}</td></tr>{% endfor %}</tbody></table></div>
 </div>
+{%- endif %}
+{%- endif %}{% endfor %}
+{%- if t[0] == "ratings" %}
+<p class="v-muted pw-note pw-reset">At reset, halted or unpowered, plug VBUS, VBUS_SW and the relay are off (<a href="#faq-halted">FAQ</a>).</p>
+{%- endif %}
+</section>
+{%- endfor %}
+</div>
 {% </vh.section> %}
 
-{{ <vh.trace sig="bus" from={30} to={70} label="J101" /> }}
+{{ <vh.trace sig="bus" from={30} to={70} label="J701" /> }}
 
 {% <vh.section label="Pinout" n="05" id="pinout" title="Pinout, connectors and size"> %}
 <div class="pw-boards">
-{{ <vh.fig stem="img/boards/b153-portwright/b153_top" widths={[640, 1280, 1920]} sizes="(max-width: 52rem) calc(100vw - 2rem), 36rem" alt="B153 Portwright PCB, top view" n="3" caption="Top · rev A (render)" /> }}
-{{ <vh.fig stem="img/boards/b153-portwright/b153_bottom" widths={[640, 1280, 1920]} sizes="(max-width: 52rem) calc(100vw - 2rem), 36rem" alt="B153 Portwright PCB, bottom view" n="4" caption="Bottom · rev A (render)" /> }}
+{{ <vh.fig stem="img/boards/b153-portwright/b153_top" widths={[640, 1280, 1920]} sizes="(max-width: 52rem) calc(100vw - 2rem), 36rem" alt="B153 Portwright PCB, top view" n="3" caption="Top · rev B (render)" /> }}
+{{ <vh.fig stem="img/boards/b153-portwright/b153_bottom" widths={[640, 1280, 1920]} sizes="(max-width: 52rem) calc(100vw - 2rem), 36rem" alt="B153 Portwright PCB, bottom view" n="4" caption="Bottom · rev B (render)" /> }}
 </div>
-<div class="pw-pins">
-<div>
-<h3 class="pw-h3">J101, 1×12 2.54 mm header</h3>
+<div class="pw-tabs" data-tabs id="pin-tabs">
+<div class="tablist" role="tablist" aria-label="Pinout tables" hidden><button type="button" role="tab" id="pin-tab-header" aria-controls="pin-panel-header" aria-selected="true">Header J701</button><button type="button" role="tab" id="pin-tab-socket" aria-controls="pin-panel-socket" aria-selected="false" tabindex="-1">PD socket J702</button><button type="button" role="tab" id="pin-tab-plug" aria-controls="pin-panel-plug" aria-selected="false" tabindex="-1">Plug J501</button><button type="button" role="tab" id="pin-tab-receptacle" aria-controls="pin-panel-receptacle" aria-selected="false" tabindex="-1">Receptacle J401</button><button type="button" role="tab" id="pin-tab-unpowered" aria-controls="pin-panel-unpowered" aria-selected="false" tabindex="-1">Unpowered</button></div>
+<section class="tabpanel pw-panel" role="tabpanel" id="pin-panel-header" aria-labelledby="pin-tab-header"><h3 class="pw-panel-title">J701, 1×12 2.54 mm header</h3>
 <table class="v-table pw-table pw-header-pins"><thead><tr><th scope="col">Pin</th><th scope="col">Signal</th><th scope="col">Function</th></tr></thead>
-<tbody>{% for p in d.header %}<tr><td class="v-num">{{ p.pin }}</td><th scope="row" class="pw-pin pw-pin-{{ p.kind }}">{{ p.name }}</th><td>{{ p.use | replace(from="[tbd]", to=tbd) | safe }}</td></tr>{% endfor %}</tbody></table>
-<p class="v-muted pw-note"><strong>VBUS_SW</strong> (pin 10) is the computer's own VBUS through a switch, off at power-up: 5 V normally, up to 20 V after a PD renegotiation. Turning it on always shows the present voltage, and above 5.5 V needs an explicit confirmation. <strong>Relay</strong> (pins 11, 12): an isolated photo-MOS contact for a reset button, a boot strap or a power key on the device.</p>
-</div>
-<div>
-<h3 class="pw-h3">Plug J501, to the device</h3>
+<tbody>{% for p in d.header %}<tr><td class="v-num">{{ p.pin }}</td><th scope="row" class="pw-pin pw-pin-{{ p.kind }}">{{ p.name }}</th><td>{{ p.use }}</td></tr>{% endfor %}</tbody></table>
+<p class="v-muted pw-note"><strong>VBUS_SW</strong> is the computer's VBUS through a soft-start switch: up to 20 V after a PD renegotiation, so above 5.5 V it needs a confirmation. <strong>RL1, RL2</strong>: an isolated photo-MOS contact.</p>
+</section>
+<section class="tabpanel pw-panel" role="tabpanel" id="pin-panel-socket" aria-labelledby="pin-tab-socket"><h3 class="pw-panel-title">J702, 2×3 2.54 mm PD extension socket</h3>
+<table class="v-table pw-table pw-header-pins"><thead><tr><th scope="col">Pin</th><th scope="col">Signal</th><th scope="col">Function</th></tr></thead>
+<tbody>{% for r in d.socket %}<tr><td class="v-num">{{ r[0] }}</td><th scope="row" class="pw-pin">{{ r[1] }}</th><td>{{ r[2] }}</td></tr>{% endfor %}</tbody></table>
+<p class="v-muted pw-note">Current drawn through this socket bypasses the shunt and is not metered.</p>
+</section>
+<section class="tabpanel pw-panel" role="tabpanel" id="pin-panel-plug" aria-labelledby="pin-tab-plug"><h3 class="pw-panel-title">Plug J501, to the device</h3>
 <table class="v-table pw-table pw-kv"><thead><tr><th scope="col">Pin</th><th scope="col">Use</th></tr></thead>
-<tbody>{% for r in d.plug %}<tr><th scope="row">{{ r[0] }}</th><td>{{ r[1] | replace(from="[tbd]", to=tbd) | safe }}</td></tr>{% endfor %}</tbody></table>
-<h3 class="pw-h3">Receptacle J401, to the computer</h3>
+<tbody>{% for r in d.plug %}<tr><th scope="row">{{ r[0] }}</th><td>{{ r[1] }}</td></tr>{% endfor %}</tbody></table>
+<p class="v-muted pw-note">Cable emulation: with JP201 closed (open as shipped), the firmware switches a 1 kΩ Ra onto B5, and a USB-C source sees an e-marked cable.</p>
+</section>
+<section class="tabpanel pw-panel" role="tabpanel" id="pin-panel-receptacle" aria-labelledby="pin-tab-receptacle"><h3 class="pw-panel-title">Receptacle J401, to the computer</h3>
 <table class="v-table pw-table pw-kv"><thead><tr><th scope="col">Pin</th><th scope="col">Use</th></tr></thead>
 <tbody>{% for r in d.receptacle %}<tr><th scope="row">{{ r[0] }}</th><td>{{ r[1] }}</td></tr>{% endfor %}</tbody></table>
-<h3 class="pw-h3">Button, switch and LEDs</h3>
-<p class="v-muted">A push button and a slide switch share one ADC input; the firmware decodes presses and their length, and the button can be given an action (power cycle, data reconnect). Holding the button at power-up starts the STM32 USB bootloader for a firmware update without a probe. A red and a green LED show state, and can blink to identify one dongle among several.</p>
-<h3 class="pw-h3">Mechanical</h3>
-<p class="v-muted">Board and enclosure dimensions {{ tbd | safe }}. A STEP model comes with them.</p>
+</section>
+<section class="tabpanel pw-panel" role="tabpanel" id="pin-panel-unpowered" aria-labelledby="pin-tab-unpowered"><h3 class="pw-panel-title">Pins of an unpowered Portwright, to GND</h3>
+<p class="v-muted pw-note">From the schematic; the high-impedance pins are to be measured on rev B.</p>
+<div class="v-table-wrap"><table class="v-table pw-table pw-kv3"><thead><tr><th scope="col">Pin</th><th scope="col">To GND</th><th scope="col">Why</th></tr></thead>
+<tbody>{% for r in d.unpowered %}<tr><th scope="row">{{ r[0] }}</th><td class="pw-nowrap">{{ r[1] | replace(from="[tbd]", to=tbd) | safe }}</td><td>{{ r[2] }}</td></tr>{% endfor %}</tbody></table></div>
+</section>
 </div>
+<div class="pw-two pw-after">
+<p><strong>Button, switch and LEDs.</strong> The button can be given an action, such as a power cycle. Held at power-up, it starts the USB bootloader. Two LEDs show state and can blink to identify a dongle.</p>
+<p><strong>Mechanical.</strong> The board is 54.1 × 37.3 mm, six layers, 1.6 mm thick, with the receptacle and the plug on its short edges. Length with the plug, height and enclosure {{ tbd | safe }}.</p>
 </div>
 {% </vh.section> %}
 
 {{ <vh.trace sig="ctrl" from={70} to={20} label="SWD" /> }}
 
 {% <vh.section label="Software" n="06" id="software" title="A CLI, a library and a GUI over one API"> %}
-<p class="v-muted section-lead">The firmware serves a typed {{ <vh.ref name="WireWeaver" /> }} API over USB, with a CMSIS-DAP interface for debug tools beside it. The Rust library is generated from the API, and the CLI, the Python wheel and the {{ <vh.ref name="IOWeaver" /> }} GUI are built on the library, so every tool sees the same functions and the same checks. A mock Portwright in the library runs test scripts without hardware.</p>
+<p class="v-muted section-lead">The firmware serves a typed {{ <vh.ref name="WireWeaver" /> }} API over USB, beside a CMSIS-DAP probe. The CLI, the Python wheel and the {{ <vh.ref name="IOWeaver" /> }} GUI build on the Rust library generated from it. A mock Portwright in the library runs tests without hardware.</p>
 {% <vh.code_tabs id="pw-code" labels={["CLI · works today", "Rust · works today", "Python · planned"]} label="FIG. 5 · Software"> %}
 ```sh
 pw device list              # every Portwright on USB: serial, path, label, API version
@@ -186,9 +190,9 @@ pw.usb.disconnect(); pw.usb.connect()   # make it re-enumerate
 ```
 {% </vh.code_tabs> %}
 <div class="cols">
-<div class="col" style="--sig: var(--signal-usb)"><h3><code>pw</code> CLI</h3><p><code>--format json</code> or <code>jsonl</code> on every command for scripts, and exit codes that tell a refused request from a missing dongle. Completion for bash, zsh and fish. Planned for v1.0: <code>pw uart</code>, <code>pw i2c</code>, <code>pw gpio</code>.</p></div>
+<div class="col" style="--sig: var(--signal-usb)"><h3><code>pw</code> CLI</h3><p><code>--format json</code> on every command, and exit codes that tell a refused request from a missing dongle. Planned for v1.0: <code>pw uart</code>, <code>pw i2c</code>, <code>pw gpio</code>.</p></div>
 <div class="col" style="--sig: var(--signal-ctrl)"><h3>probe-rs and friends</h3><p>probe-rs uses the probe directly: <code>probe-rs run --chip STM32G0B1CEUx firmware.elf</code> with Portwright plugged in. OpenOCD and pyOCD find it like any other CMSIS-DAP probe.</p></div>
-<div class="col" style="--sig: var(--signal-bus)"><h3>IOWeaver <span class="v-badge">planned for v1.0</span></h3><p>The GUI for Portwright and {{ <vh.ref name="Pinsmith" /> }}: power, the meter, the switches and every bus on one screen, on the desktop or in the browser. Zero setup: Portwright brings up its own small network over USB with a start page, so any browser reaches it with nothing to install.</p></div>
+<div class="col" style="--sig: var(--signal-bus)"><h3>IOWeaver <span class="v-badge">planned for v1.0</span></h3><p>The GUI for Portwright and {{ <vh.ref name="Pinsmith" /> }}: power, the meter, the switches and every bus on one screen. It runs on the desktop, or in any browser with nothing to install.</p></div>
 </div>
 <p class="more"><a class="ext" href="https://vhrdtech.github.io/portwright/">Documentation</a> · <a class="ext" href="https://github.com/vhrdtech/portwright">Source on GitHub</a> · <a class="go" href="{{ get_url(path='/software/', trailing_slash=true) }}">IOWeaver</a></p>
 {% </vh.section> %}
@@ -197,10 +201,10 @@ pw.usb.disconnect(); pw.usb.connect()   # make it re-enumerate
 
 {% <vh.section label="Use cases" n="07" id="uses" title="Where it earns its place"> %}
 <div class="pw-feats pw-uses">
-<article class="pw-feat" style="--sig: var(--signal-usb)"><h3>Development</h3><p>Bring-up of a device with a USB-C port: its USB, its console and its power on one cable, with the current it draws on the meter.</p></article>
-<article class="pw-feat" style="--sig: var(--signal-ctrl)"><h3>Debugging</h3><p>Flash and debug over SWD on the sideband pins with probe-rs, OpenOCD or pyOCD, and read the UART on the same cable.</p></article>
-<article class="pw-feat" style="--sig: var(--signal-power)"><h3>Automated test benches</h3><p>Power cycling, current logging and USB re-enumeration from a script, with limits that hold even when the script doesn't.</p></article>
-<article class="pw-feat" style="--sig: var(--signal-bus)"><h3>Production flashing</h3><p>Test and program the product through its own USB-C connector. One Portwright can flash another through the receptacle's SBU pins.</p></article>
+<article class="pw-feat" style="--sig: var(--signal-usb)"><h3>Development and debugging</h3><p>The device's USB, console, SWD and power on one cable, with its current on the meter.</p></article>
+<article class="pw-feat" style="--sig: var(--signal-bus)"><h3>Device consoles over USB-C</h3><p>Pixel phones, Framework laptops and ChromeOS devices put a UART on the SBU pins.</p></article>
+<article class="pw-feat" style="--sig: var(--signal-power)"><h3>Automated test benches</h3><p>Power cycling, current logging and USB re-enumeration from a script, with limits that hold when the script doesn't.</p></article>
+<article class="pw-feat" style="--sig: var(--signal-ctrl)"><h3>Production flashing</h3><p>Test and program the product through its own USB-C connector.</p></article>
 </div>
 {% </vh.section> %}
 
@@ -208,17 +212,15 @@ pw.usb.disconnect(); pw.usb.connect()   # make it re-enumerate
 
 {% <vh.section label="FAQ" n="08" id="faq" title="Questions the datasheet answers"> %}
 <div class="pw-faq">
-<details><summary>Can a PD charger put 20 V on my 5 V board?</summary><p>Not with the default mode. ForceOn keeps plug VBUS on only while the computer's VBUS stays at or below the limit, 5.5 V unless asked for more. The firmware checks the limits about every 15 ms: fast enough for a renegotiation, not a fuse. A short circuit is caught by the load switch itself. This is a design target, to be tested on rev B.</p></details>
-<details><summary>What happens when the firmware hangs or the MCU is halted?</summary><p>Every enable has a pull-down. Plug VBUS, the header's VBUS_SW and the relay are off; the device's USB data stays connected to the hub. See <a href="#spec-safe">At reset, halted or unpowered</a>.</p></details>
-<details><summary>Does it work with probe-rs?</summary><p>Yes. Portwright is a CMSIS-DAP v2 probe on the plug's SBU pins, so probe-rs, OpenOCD and pyOCD find it on USB like any other probe. The SWD clock goes up to 3 MHz bit-banged, and up to 4 MHz SPI-driven as an experiment.</p></details>
-<details><summary>What if the cable goes in the other way round?</summary><p>The orientation is a setting, so a flipped cable is one command rather than re-plugging. UART, I2C and SWD swap their lines; FDCAN on SBU works in one orientation only.</p></details>
-<details><summary>Does my device need a PD controller for the debug path?</summary><p>No. In debug-accessory mode Portwright pulls both CC pins of the device up. A device recognises that with a few comparators or ADC pins and switches its SWD or UART onto the SBU pins. Devices with a PD controller can be asked the same over PD, with a vendor message.</p></details>
-<details><summary>Can I use the UART as a plain serial port?</summary><p>That is planned: the SBU UART as a standard USB serial port (CDC-ACM), which terminal programs open as <code>/dev/ttyACM0</code> or <code>COM3</code> with no Portwright software at all.</p></details>
-<details><summary>Does Portwright need its own power supply?</summary><p>No. It runs from whichever side has VBUS, so it keeps working while plug VBUS is off, and a self-powered device can keep it alive.</p></details>
-<details><summary>How fast is the UART?</summary><p>The baud rate goes up to 8 MBd, with 7 or 8 data bits and no flow control. Receiving runs sustained at 2 MBd (200 kB/s) with any data, without compression, measured on rev A. Above about 2 MBd the firmware compresses what it receives with LZ4 for hosts that support it, so the sustained rate depends on the data; those rates are {{ tbd | safe }}.</p></details>
-<details><summary>Can I write tests without the hardware?</summary><p>Yes. The library carries a mock Portwright that follows the same rules as the firmware, for Rust tests today and for Python (<code>Portwright.mock()</code>) with the wheel.</p></details>
-<details><summary>How is its own firmware updated?</summary><p>Holding the button at power-up starts the STM32 USB bootloader, for a firmware update without a probe.</p></details>
-<details><summary>What does it cost, and when can I get one?</summary><p>Portwright is coming in Q1–Q2 2027 on CrowdSupply. The price is not set yet. <a href="#notify">Get notified</a> and you hear when the campaign opens.</p></details>
+<details><summary>Can a PD charger put 20 V on my 5 V board?</summary><p>Not with the default mode, which keeps plug VBUS on only while the computer's VBUS stays at or below 5.5 V. The firmware checks every 15 ms, a comparator cuts an over-current within microseconds, and the load switch limits the current itself. This is a design target, to be tested on rev B.</p></details>
+<details id="faq-halted"><summary>What happens when the firmware hangs or the MCU is halted?</summary><p>Every enable and select line has a pull resistor to its off state. Plug VBUS, VBUS_SW and the relay are off. The hub runs on its own, so the computer still sees the device. The SBU lines only receive, with pull-ups off, and the header lines are inputs.</p></details>
+<details><summary>Does it pass USB 3 or USB4?</summary><p>No. Portwright passes USB 2 only: a USB 3 or USB4 device works through it at USB 2 speed, 480 Mbit/s.</p></details>
+<details><summary>Does it work with probe-rs?</summary><p>Yes, like any CMSIS-DAP v2 probe, and so do OpenOCD and pyOCD. 1.8 V targets need no adapter. The SWD clock goes up to 3 MHz.</p></details>
+<details><summary>What if the cable goes in the other way round?</summary><p>The orientation is a setting, so a flipped cable is one command, and the SWD probe finds it by itself. FDCAN on SBU works in one orientation only.</p></details>
+<details><summary>Does my device need a PD controller for the debug path?</summary><p>No. In debug-accessory mode Portwright pulls both CC pins of the device up, or both down. The device sees that with a few comparators and switches its SWD or UART onto the SBU pins.</p></details>
+<details><summary>Can I use the UART as a plain serial port?</summary><p>That is planned: the SBU UART as a USB serial port (CDC-ACM), which terminal programs open as <code>/dev/ttyACM0</code> or <code>COM3</code>.</p></details>
+<details><summary>How fast is the UART?</summary><p>Up to 8 MBd on SBU and 4 MBd on the header. Receiving runs sustained at 2 MBd with any data, measured on rev A. Above that the firmware compresses with LZ4, and the rate depends on the data; those rates are {{ tbd | safe }}.</p></details>
+<details><summary>What does it cost, and when can I get one?</summary><p>Portwright is coming spring 2027 on Crowd Supply. The price is not decided yet. <a href="#notify">Get notified</a> and you hear when the campaign opens.</p></details>
 </div>
 {% </vh.section> %}
 
@@ -227,14 +229,14 @@ pw.usb.disconnect(); pw.usb.connect()   # make it re-enumerate
 {% <vh.section label="Launch" n="09" id="notify" title="Get notified"> %}
 <div class="contact">
 <div>
-<p class="v-lead">Portwright launches on CrowdSupply, coming Q1–Q2 2027. Leave your address and you hear when the campaign opens.</p>
+<p class="v-lead">Portwright is coming spring 2027 on Crowd Supply. Leave your address to hear when the campaign opens.</p>
 {{ <vh.notify from="portwright" consent={config.extra.notify_consent} /> }}
-<p class="v-muted notify-fallback">Rather send a mail? Write to {{ <vh.mail to="portwright" subject="Portwright launch" /> }} and you hear when it opens.</p>
-{{ <vh.specs items={["Status: rev A built, rev B in design", "Launch: Q1–Q2 2027", "Where: CrowdSupply"]} /> }}
+<p class="v-muted notify-fallback">Or write to {{ <vh.mail to="portwright" subject="Portwright launch" /> }}.</p>
+{{ <vh.specs items={["Launch: spring 2027", "Where: Crowd Supply"]} /> }}
 </div>
 <div class="contact-card">
-<p class="v-label">Datasheet</p>
-<p>The PDF datasheet is coming. Until then, this page carries its tables: <a href="#specs">specifications</a> and <a href="#pinout">pinout</a>, from {{ d.datasheet }}.</p>
+<p class="v-label">Status</p>
+<p>Rev A was built and verified in November 2026. A pilot run of 25 rev B boards arrives in early January 2027, and testers get them from mid-January.</p>
 <p class="v-label pw-order">Ordering</p>
 <p>Ordering details: coming with the campaign.</p>
 </div>

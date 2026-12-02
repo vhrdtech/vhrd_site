@@ -47,6 +47,16 @@
     box.querySelector('[role="tablist"]').hidden = false;
     box.classList.add("js-tabs");
     select(0, false);
+    // A link to something inside a panel (/portwright/#spec-vbus) selects that panel first, then scrolls to it.
+    const follow = () => {
+      const target = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      const i = target ? panels.indexOf(target.closest('[role="tabpanel"]')) : -1;
+      if (i < 0) return;
+      select(i, false);
+      target.scrollIntoView();
+    };
+    follow();
+    window.addEventListener("hashchange", follow);
   }
 
   // Pictures still on their way show as a small scope screen until they arrive, then fade in over it (site.css

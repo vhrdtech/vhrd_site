@@ -10,6 +10,7 @@
 
 /* Feature cards: a ruled grid like .cards, each card's top edge wired in its signal colour. */
 .pw-feats { display: grid; gap: 1px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); margin-top: 1.5rem; background: var(--line); border: 1px solid var(--line); }
+@media (min-width: 64rem) { .pw-feats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .pw-feat { background: var(--bg); padding: 1.1rem 1.25rem 1.25rem; box-shadow: inset 0 2px 0 var(--sig); min-width: 0; }
 .pw-feat h3 { font-size: 1.0625rem; margin: 0 0 0.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .pw-feat p { margin: 0; font-size: 0.9375rem; }
@@ -20,17 +21,30 @@
 /* Badge for the datasheet's open values. */
 .pw-tbd { font-size: 0.625rem; padding: 0.05em 0.4em; vertical-align: 0.1em; }
 
-/* The block diagram: paths not settled yet (tbd) dashed, a legend in mono under the figure. */
+/* The block diagram, a legend in mono under the figure. */
 .pw-diagram { margin-top: 1.5rem; max-width: 60rem; }
-.bd-tbd path { stroke-dasharray: 7 5; }
 .pw-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; margin: 0.75rem 0 1.75rem; padding: 0; font: 500 0.6875rem/1.4 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .pw-legend li { display: inline-flex; align-items: center; gap: 0.45rem; }
 .pw-legend li::before { content: ""; width: 1.5rem; border-top: 3px solid var(--sig); }
 .pw-legend .pw-legend-dash::before { border-top-style: dashed; }
 
+/* Spec and pinout tables in tabs (site.js, [data-tabs]); the tab bar wraps on a phone. Without the script every
+   panel shows stacked under its own title. */
+.pw-tabs { margin-top: 1.5rem; }
+.pw-tabs .tablist { flex-wrap: wrap; gap: 0 0.25rem; border-bottom: 1px solid var(--line); }
+.pw-tabs .tablist [role="tab"] { padding: 0.8rem 0.6rem; }
+.pw-panel { padding-top: 0.25rem; }
+.pw-panel:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.pw-panel-title { font-size: 1.125rem; margin: 2rem 0 0.5rem; }
+.pw-tabs.js-tabs .pw-panel-title { display: none; }
+
 /* Tables from the datasheet. */
-.pw-h3 { font-size: 1.125rem; margin: 2rem 0 0.5rem; scroll-margin-top: 5rem; }
+.pw-h4 { font-size: 1rem; margin: 1.5rem 0 0.5rem; }
 .pw-spec { scroll-margin-top: 4.5rem; }
+.pw-note.pw-reset, .pw-table + .pw-note { margin-top: 1rem; }
+.pw-nowrap { white-space: nowrap; }
+.pw-after { margin-top: 2rem; }
+.pw-after p { font-size: 0.9375rem; }
 .pw-note { max-width: 48rem; font-size: 0.875rem; margin: 0 0 0.75rem; }
 .pw-table { margin-top: 0.5rem; }
 .pw-table td { vertical-align: top; }
@@ -38,9 +52,6 @@
 .pw-params td.v-num { text-align: right; width: 7%; }
 .pw-params .pw-unit { font-family: var(--font-mono); white-space: nowrap; width: 6%; }
 .pw-notes { color: var(--muted); }
-.pw-jump { margin: 1.5rem 0 0.5rem; }
-.pw-jump ul { gap: 0.3rem 1rem; }
-.pw-jump a { font-size: 0.8125rem; min-height: 1.5rem; }
 
 /* On a phone a parameter row stacks: the name, then Min, Typ, Max with their labels, then the unit and notes. */
 @media (max-width: 40rem) {
@@ -59,11 +70,9 @@
   .pw-kv th[scope="row"] { width: 38%; }
 }
 
-/* Pinout: the renders side by side, then the header beside the two connectors. */
+/* Pinout: the renders side by side, the pin tables in tabs under them. */
 .pw-boards { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr); margin-top: 1.5rem; }
 @media (min-width: 48rem) { .pw-boards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.pw-pins { display: grid; gap: 0 2.5rem; grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 60rem) { .pw-pins { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } }
 .pw-header-pins td.v-num { width: 2.5rem; color: var(--muted); }
 .pw-pin { font-family: var(--font-mono); white-space: nowrap; box-shadow: inset 3px 0 0 var(--sig); }
 .pw-pin-bus { --sig: var(--signal-bus); }
