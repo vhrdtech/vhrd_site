@@ -66,6 +66,9 @@ RENDER_CANVAS = 3600
 CROP_PAD_FRAC = 0.04
 AVIF_QUALITY = 50
 WEBP_QUALITY = 38
+ZOOM_STEP = 0.9
+ZOOM_TRIES_MAX = 6
+EDGE_ALPHA_MIN = 8  # alpha below this at the canvas edge is faint shadow, not a cut
 
 
 @dataclass
@@ -93,14 +96,16 @@ BOARDS = [
 ]
 
 VIEWS = {
-    # name: (kicad-cli --side, extra args)
-    # zoom 1 (kicad-cli's default fit) clips the board under --perspective
-    # --rotate at this angle, so hero explicitly zooms out for full-board
-    # margin; detail keeps the tighter framing at the same angle.
-    "hero": ("top", ["--perspective", "--rotate", "-45,0,45", "--floor", "--zoom", "0.75"]),
-    "detail": ("top", ["--perspective", "--rotate", "-45,0,45", "--floor"]),
-    "top": ("top", []),
-    "bottom": ("bottom", []),
+    # name: (kicad-cli --side, extra args, starting zoom, whole board)
+    # kicad-cli's default fit (zoom 1) frames the board outline, so parts that
+    # overhang the edge (USB connectors, headers) and the floor's shadow fall
+    # off the canvas. A whole-board view starts at its zoom and zooms out by
+    # ZOOM_STEP until nothing touches the canvas edge; detail is a close-up and
+    # keeps its tight framing.
+    "hero": ("top", ["--perspective", "--rotate", "-45,0,45", "--floor"], 0.75, True),
+    "detail": ("top", ["--perspective", "--rotate", "-45,0,45", "--floor"], 1.0, False),
+    "top": ("top", [], 1.0, True),
+    "bottom": ("bottom", [], 1.0, True),
 }
 ALT_SUFFIX = {
     "hero": "three-quarter view",
@@ -251,8 +256,7 @@ def hw_git_hash() -> str:
     return out.stdout.strip()
 
 
-def render_view(pcb: Path, view: str, out_png: Path) -> None:
-    side, extra = VIEWS[view]
+def render_at(pcb: Path, side: str, extra: list[str], zoom: float, out_png: Path) -> None:
     cmd = [
         "kicad-cli", "pcb", "render",
         "--output", str(out_png),
@@ -262,9 +266,31 @@ def render_view(pcb: Path, view: str, out_png: Path) -> None:
         "--quality", "high",
         "--use-board-stackup-colors",
         *extra,
+        "--zoom", f"{zoom:.4f}",
         str(pcb),
     ]
     subprocess.run(cmd, check=True, capture_output=True, text=True)
+
+
+def touches_edge(png: Path) -> bool:
+    """Whether anything visible reaches the canvas edge, so part of the board was cut off."""
+    alpha = Image.open(png).convert("RGBA").getchannel("A")
+    bbox = alpha.point(lambda a: 255 if a >= EDGE_ALPHA_MIN else 0).getbbox()
+    if bbox is None:
+        return False
+    left, upper, right, lower = bbox
+    return left == 0 or upper == 0 or right == alpha.width or lower == alpha.height
+
+
+def render_view(pcb: Path, view: str, out_png: Path) -> float:
+    """Render one view; a whole-board view zooms out until nothing is cut. Returns the zoom used."""
+    side, extra, zoom, whole = VIEWS[view]
+    for _ in range(ZOOM_TRIES_MAX):
+        render_at(pcb, side, extra, zoom, out_png)
+        if not whole or not touches_edge(out_png):
+            return zoom
+        zoom *= ZOOM_STEP
+    sys.exit(f"error: {view} still touches the canvas edge at zoom {zoom / ZOOM_STEP:.3f}")
 
 
 def crop_and_resize(raw_png: Path, out_png: Path) -> Image.Image:
@@ -372,7 +398,8 @@ def main(names: list[str]) -> None:
             raw_png = out_dir / f"_raw_{view}.png"
             out_png = out_dir / f"{board.number}_{view}.png"
             print(f"  rendering {view}...")
-            render_view(render_pcb, view, raw_png)
+            zoom = render_view(render_pcb, view, raw_png)
+            print(f"    zoom {zoom:.3f}")
             master = crop_and_resize(raw_png, out_png)
             raw_png.unlink()
             sizes = write_web_variants(master, out_dir / f"{board.number}_{view}")

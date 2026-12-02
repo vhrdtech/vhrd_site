@@ -198,6 +198,7 @@
 
 ### Fixed
 
+- Board renders: hero, top and bottom views zoom out until no overhanging connector or shadow is cut (ASSET-1 board-renders).
 - The Deploy workflow's deploy job now checks out `deploy/golden-links.txt`, which `tools/check_live.py site` reads; run 44860866987 failed "Check the live site" without it.
 - A code sample's `source` may name a README inside the repo (SITE-7 open-source-page); napier's sample reads `crates/si_dynamic/README.md` again.
 - The ShrinkWrap card on /open-source and its `vh.ref` link pointed at `wire_weaver/tree/master/shrink_wrap`, a dead link since WireWeaver's layering refactor moved shrink_wrap to its own repo, romixlab/shrink_wrap (17 Nov 2026). `data/stack.toml` and `data/links.toml` now point there; WireWeaver and its other framework crates stay at vhrdtech/wire_weaver.
