@@ -1,6 +1,6 @@
 +++
 title = "Portwright, USB-C hub, power switch, meter and SWD probe (B153)"
-description = "Portwright (B153): one USB-C cable to your board, with a hub, VBUS switch, power meter and SWD probe. Coming Q1–Q2 2027."
+description = "Portwright (B153): one USB-C cable to your board, with a hub, VBUS switch, power meter and SWD probe. Coming spring 2027."
 template = "portwright.html"
 
 [extra]

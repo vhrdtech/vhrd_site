@@ -46,7 +46,7 @@ Tera components in `templates/components.html` work in templates and in Markdown
 ```jinja
 {% <vh.section label="Products" n="01" id="products" title="What we make"> %}
 {% <vh.cards> %}
-{{ <vh.card title="Portwright" href="/portwright/" sig="usb" n="2" badge="Coming Q1–Q2 2027"
+{{ <vh.card title="Portwright" href="/portwright/" sig="usb" n="2" badge="Coming spring 2027"
    pitch="One cable to your board." specs={["Host: USB-C, USB 2.0", "MCU: STM32G0B1"]} /> }}
 {% </vh.cards> %}
 {% </vh.section> %}

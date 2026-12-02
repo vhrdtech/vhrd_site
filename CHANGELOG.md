@@ -46,6 +46,7 @@
 
 - /portwright follows datasheet Preview 0.3 and rev B: one variant, eight feature cards, spec and pinout tables in
   tabs (SITE-11 portwright-page).
+- Portwright's launch reads "Coming spring 2027 on Crowd Supply" on every page (SITE-11 portwright-page).
 - Portwright's renders show rev B, from the b153b KiCad project (SITE-11 portwright-page).
 - Portwright links point at the renamed repo `vhrdtech/portwright` and its docs at vhrdtech.github.io/portwright; the template entry is `portwright_template` (SITE-11 portwright-page).
 - The product page moves from /donguru/ to /portwright/ (SITE-11 portwright-page); /donguru/ and its #notify answer a 301 there.
