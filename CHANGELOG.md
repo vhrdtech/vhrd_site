@@ -44,6 +44,7 @@
 
 ### Changed
 
+- Portwright's renders show rev B, from the b153b KiCad project (SITE-11 portwright-page).
 - Portwright links point at the renamed repo `vhrdtech/portwright` and its docs at vhrdtech.github.io/portwright; the template entry is `portwright_template` (SITE-11 portwright-page).
 - The product page moves from /donguru/ to /portwright/ (SITE-11 portwright-page); /donguru/ and its #notify answer a 301 there.
 - Donguru is now Portwright on every page (SITE-11 portwright-page); the examples use the `pw` command and `portwright_core`.
