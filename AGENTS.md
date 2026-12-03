@@ -514,12 +514,13 @@ Check by hand: `curl -si -X POST -H 'Accept: application/json' --data 'email=x' 
 
 Interest in the site is judged from the web server's own access log, with GoAccess, not from anything on the pages (SITE-18 site-stats). The server side is set up by a root brief (tpm P2633 `design/stats-server-brief.md`).
 
-- No script, cookie or banner on the site. nginx's log `/var/log/nginx/vhrd.tech.access.log` is the only source.
-- A daily timer runs GoAccess as the user `vhrd-stats`, which reads only that log (an ACL, not the adm group).
-- Bots and crawlers are left out. Each IP address is shortened (`--anonymize-ip`) before it is counted, and the per-IP panel is off, so no visitor address is in the report or GoAccess's database.
-- GoAccess keeps an incremental database of 730 days, so the counts outlive the log's 15 days. Each day also gets a report of its own, for views per page per day.
-- Countries come from DB-IP's IP to Country Lite (CC BY 4.0: "IP Geolocation by DB-IP", with a link to db-ip.com wherever its results are shown), updated by a monthly timer.
-- The report is never public: `/var/lib/vhrd-stats/report/index.html` (and `day/DATE.html`) is outside every web root and readable by roman only. `just stats [DATE]` fetches it over ssh into `target/stats/` and opens it.
+- No tracking script, cookie or banner on the site. nginx's log `/var/log/nginx/wordpress.access` is the only source: the vhrd.tech server block still logs under that name.
+- `site-stats.timer` runs `/usr/local/lib/site-stats/site-stats-run` once a day at 01:30 UTC, as the user `site-stats` in the adm group. It reads each rotated log once; `done.txt` keeps a hash of each log's start.
+- Only people are counted: an IP address and user agent that opened a page and loaded `/js/site.js`, with a user agent that is not a bot, scanner or script. Our own machines (`/etc/site-stats/ignore-ips`) are left out, and GoAccess's crawler filter runs on top.
+- Each IP address is shortened (`--anonymize-ip`) before GoAccess counts it, so no full visitor address is in the report or its database.
+- Each month has its own GoAccess database and report, `report/YYYY-MM.html`, which outlive the log's 15 days.
+- Countries come from DB-IP's IP to Country Lite (CC BY 4.0: "IP Geolocation by DB-IP", with a link to db-ip.com wherever its results are shown). The daily run fetches a new table once a month.
+- The reports are never public: `/var/lib/site-stats/report/` is outside every web root, and only the adm group (roman, syslog) reads it. `just stats [YYYY-MM]` fetches one month's report over ssh into `target/stats/` and opens it.
 - /privacy and the FAQ (`#tracking`) say what is counted and that the counts are kept 24 months. A change to what is counted or how long changes them in the same commit.
 
 ## Deploy

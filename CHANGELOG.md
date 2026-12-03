@@ -198,6 +198,7 @@
 
 ### Fixed
 
+- `just stats [YYYY-MM]` fetches the server's monthly report from `/var/lib/site-stats/report` (SITE-18 site-stats).
 - Board renders: hero, top and bottom views zoom out until no overhanging connector or shadow is cut (ASSET-1 board-renders).
 - The Deploy workflow's deploy job now checks out `deploy/golden-links.txt`, which `tools/check_live.py site` reads; run 44860866987 failed "Check the live site" without it.
 - A code sample's `source` may name a README inside the repo (SITE-7 open-source-page); napier's sample reads `crates/si_dynamic/README.md` again.
