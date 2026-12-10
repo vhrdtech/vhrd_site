@@ -1218,7 +1218,7 @@ checksum = "3a3b425286980a367278453f3b6d28cdcb134b574e5a35824a6ff5eebad50bb6"
 
 [[package]]
 name = "vhrd_notify"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "axum",
  "base64",
@@ -1236,7 +1236,7 @@ dependencies = [
 
 [[package]]
 name = "vhrd_notify_activate"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "clap",
  "libtest-mimic",
@@ -1248,7 +1248,7 @@ dependencies = [
 
 [[package]]
 name = "vhrd_notify_cli"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "clap",
  "tokio",
