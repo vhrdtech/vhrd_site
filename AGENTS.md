@@ -314,8 +314,9 @@ per page (no blog, no articles), so `author` is the same for every page and ther
     alpha channel. `check_live.py site` fetches that URL as Telegram's own User-Agent, as a browser and as
     `Twitterbot/1.0`, and fails unless the first two get the JPEG's bytes and the third the PNG's, with
     `Vary: User-Agent` and the same `Cache-Control` as the `og:image` location.
+- **Portwright docs and rev B.** `portwright.svg` and `portwright-docs.svg` (the book's card: "Portwright docs", one line) link the rev B render `assets/og/b153b_hero.png` (never shipped), board inside the centre square. `just og` renders the docs card too; its two files are copied by hand into the portwright repo's `docs/assets/images/social.jpg` and `social.png`.
 - **The layout lives in SVG, not Python.** Each share image is a plain SVG under `assets/og/`
-  (`default.svg`, `default-square.svg`, `portwright.svg`, `pinsmith.svg`, `can.svg`, `software.svg`, `work.svg`),
+  (`default.svg`, `default-square.svg`, `portwright.svg`, `portwright-docs.svg`, `pinsmith.svg`, `can.svg`, `software.svg`, `work.svg`),
   1200×627, holding the
   whole frame: the four red corner marks, the headline as real `<text>`/`<tspan>` in Audiowide (not paths,
   so it edits like any other text), the board picture as an `<image>` with a relative `href` to its existing

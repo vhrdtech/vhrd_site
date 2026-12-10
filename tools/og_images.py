@@ -17,7 +17,7 @@ or a text editor, save, then run `just og` to re-render every image.
 Usage: uv run tools/og_images.py PATH/TO/Audiowide-Regular.ttf [--check]   (`just og [--check]`, the font path
 from vhrd_brand, same as `just wordmark`: the font itself is baked into these raster images, never shipped)
 
-`--check` also writes the default, default-square and portwright images composited onto the backgrounds a platform
+`--check` also writes the default, default-square, portwright and portwright-docs images composited onto the backgrounds a platform
 that doesn't honour transparency might fill it with (X's dark themes, Facebook's grey), at the full 1.91:1 card
 and the 1:1 square crop, plus both at LinkedIn's small ~160px organic-post thumbnail size, into target/shots
 (default-square has no PNG: only its JPEG on white).
@@ -43,7 +43,7 @@ JPEG_QUALITY = 90
 # The share images: assets/og/<name>.svg -> static/img/og/<name>.jpg and .png. The names never change; a changed
 # image gets a new URL through the version written into data/og.toml at the end (tools/og_version.py), since
 # LinkedIn, Facebook and Telegram cache a preview by its image URL. deploy/nginx-og.conf names the default files.
-NAMES = ["default", "portwright", "pinsmith", "can", "software", "work"]
+NAMES = ["default", "portwright", "portwright-docs", "pinsmith", "can", "software", "work"]
 # The square card: the same 1200x627 canvas with the design inside its centre 627x627 square, so a centre square
 # crop shows all of it. nginx sends it instead of default's JPEG to the crawlers that crop to that square
 # (deploy/nginx-og.conf); it is never a page's twitter:image, so it gets no PNG.
@@ -57,7 +57,7 @@ PLATFORM_BACKGROUNDS = [
     ("xnavy", (0x15, 0x20, 0x2b)),
     ("grey", (0xf0, 0xf2, 0xf5)),
 ]
-SHOT_NAMES = ("default", "default-square", "portwright")
+SHOT_NAMES = ("default", "default-square", "portwright", "portwright-docs")
 
 
 def render(svg, stylesheet, font_path, out_png):

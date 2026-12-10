@@ -4,6 +4,8 @@
 
 ### Added
 
+- Share image for Portwright docs (ASSET-2 og-images), and the /portwright card now shows the rev B render.
+
 - Share images, round 8 (ASSET-2 og-images): `twitter:image`, the transparent dark-look PNG made for X's own
   theme, is now picked by User-Agent too, the other way round from the square card above. Telegram (and likely
   Discord and other crawlers that composite a transparent image onto their own page) drew the PNG's white
