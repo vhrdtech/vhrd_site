@@ -8,9 +8,9 @@ vhrd.tech, a static site built with Zola: Markdown in `content/`, Tera templates
 
 ## FEATURES.md and CHANGELOG.md
 
-[FEATURES.md](FEATURES.md) tracks what exists and what is planned, with stable IDs (`SITE-1`, `LOOK-3`, `BLOCK-2`, `PREVIEW-1`). Name them with their slug when talking to the user (`LOOK-3 grid-and-traces`). Get a new id with `tpm work claim AREA`. Update FEATURES.md in the same commit as the change.
+[FEATURES.md](FEATURES.md) tracks what exists and what is planned, with stable IDs (`SITE-1`, `LOOK-3`, `BLOCK-2`, `PREVIEW-1`). Name them with their slug when talking to the user (`LOOK-3 grid-and-traces`). Get a new id with `perch id AREA`. Update FEATURES.md in the same commit as the change.
 
-[CHANGELOG.md](CHANGELOG.md) gets an entry for every visible change under `## [Unreleased]`. A branch never writes a version heading: `tpm land` turns `[Unreleased]` into `## [x.y.z] - date` and tags it. Every version gets its own section. Questions like "what's new" are answered from it, newest first, with FEATURES.md for current status.
+[CHANGELOG.md](CHANGELOG.md) gets an entry for every visible change under `## [Unreleased]`. A branch never writes a version heading: `perch release` turns `[Unreleased]` into `## [x.y.z] - date` and tags it. Every version gets its own section. Questions like "what's new" are answered from it, newest first, with FEATURES.md for current status.
 
 ## Layout
 
@@ -426,7 +426,7 @@ just renders --variants  # only the missing web widths, from the PNG sources (no
 3. It prints the URL to open: `http://<MagicDNS name or IP>:<port>/`. zola's live reload runs its websocket on that same port, so nothing beyond the one port needs to be reachable.
 4. No firewall change is needed on these PCs: Tailscale traffic is already let through.
 
-A session starts it with `run_in_background`, reads the printed URL from the task output for its parent, and leaves it running past `tpm work ready`, so the preview link still works afterwards — `just serve` never ends on its own. `tpm work done` stops it when the session folder closes.
+A session starts it with `run_in_background`, reads the printed URL from the task output for its parent, and leaves it running past `herd ready`, so the preview link still works afterwards — `just serve` never ends on its own. `herd done` stops it when the session folder closes.
 
 ### Preview
 

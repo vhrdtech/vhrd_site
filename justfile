@@ -149,7 +149,7 @@ preview token:
     zola check --skip-external-links
     VHRD_NOINDEX=1 zola build --base-url "{{ preview_host }}/{{ token }}/" --output-dir "target/preview/{{ token }}"
     @echo "built {{ preview_host }}/{{ token }}/ ($VHRD_GIT) in target/preview/{{ token }}"
-    @echo "upload: tpm share target/preview/{{ token }} --token {{ token }} -e 3m -t 'vhrd.tech preview $VHRD_GIT'"
+    @echo "upload: mx3 share add target/preview/{{ token }} --token {{ token }} -e 3m -t 'vhrd.tech preview $VHRD_GIT'"
 
 # Record the terminal captures on /software again (data/term/captures.toml), or only the IDs given. A bench capture
 # needs its recording (--cast ID=FILE), a tool not on PATH its binary (--bin NAME=PATH)
