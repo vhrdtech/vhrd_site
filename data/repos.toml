@@ -701,22 +701,17 @@ fence = "sh"
 wide = 80
 code = '''
 berc check hw/board
-    # findings worst first, the checks
+    # findings worst first, and the checks
     # that could not run and why
 berc explain I2C-3
     # what a check catches, why it
     # matters, how to fix it
-berc checks list --project hw/board
-    # every catalogue check: ran, not run
-    # (and why), planned
 '''
 code_wide = '''
-berc check hw/board                  # findings worst first,
+berc check hw/board                  # findings worst first, and
                                      # the checks that could not run and why
 berc explain I2C-3                   # what a check catches, why it matters,
                                      # how to fix it
-berc checks list --project hw/board  # every catalogue check: ran,
-                                     # not run (and why), planned
 '''
 
 [[repo]]
