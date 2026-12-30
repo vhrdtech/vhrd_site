@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+### Added
+
+- /portwright takes every value and pin from the portwright repository's fact files, exported at build time (SITE-21 product-facts).
+- FAQ on /portwright: what protects against too much current (SITE-11 portwright-page).
+
+### Fixed
+
+- /portwright and the front page: Portwright is rated 3 A, not 5 A (SITE-11 portwright-page).
+- /portwright: the 5.45 to 6.9 A hardware limit acts from device to computer; the other direction has the comparator cut.
+- /portwright: a halted MCU keeps its outputs; only reset or no power turns them off.
+- /portwright: I2C up to 400 kHz, USB on SBU in one cable orientation, SWD on rev A only, as datasheet Preview 0.5.
+
 ## [0.1.1] - 2026-12-10
 
 ### Added

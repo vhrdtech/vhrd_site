@@ -32,13 +32,15 @@
 
 {{ <vh.trace sig="usb" from={74} to={16} label="USB 2.0" /> }}
 
+{#- The limits of the VBUS switch, from the product facts (templates/facts.html) -#}
+{% set vbus_max %}{{ <vh.fact id="vbus.voltage.max" /> }}{% endset %}{% set current_max %}{{ <vh.fact id="operating.vbus-current.max" /> }}{% endset %}
 {% <vh.section label="Products" n="01" id="products" title="Hardware for the bench"> %}
 <p class="v-muted section-lead">Three tools for bring-up, debugging and test, each with a Rust driver, a CLI and a GUI.</p>
 {% <vh.cards> %}
 {{ <vh.card title="Portwright" href="#portwright" badge="Coming spring 2027" sig="usb" n="2"
    stem="img/boards/b153-portwright/b153_hero" widths={[640, 1280, 1920]} alt="Portwright, the B153 board, three-quarter view" caption="B153 Portwright"
    pitch="A USB-C dongle with a USB 2.0 hub, a VBUS switch with a power meter, and UART, I2C and SWD on the plug's sideband pins."
-   specs={["Hub: USB 2.0 Hi-Speed", "SBU: UART, I2C, SWD, FDCAN", "VBUS: switch to 20 V, 5 A + meter"]} /> }}
+   specs={["Hub: USB 2.0 Hi-Speed", "SBU: UART, I2C, SWD, FDCAN", "VBUS: switch to " ~ vbus_max ~ ", " ~ current_max ~ " + meter"]} /> }}
 {{ <vh.card title="Pinsmith" href="/pinsmith/" badge="In development" badge_cls="" sig="bus" n="3"
    stem="img/boards/b200-re-port/b200_hero" alt="Pinsmith board, three-quarter view" caption="B200 Pinsmith"
    pitch="Digital and analog I/O over USB. No programming needed."
@@ -58,7 +60,7 @@
 <p class="v-lead">Portwright sits between your computer and a device with a USB-C port. One cable carries USB, the device's sideband pins and power you can switch and measure.</p>
 <ol class="features">
 <li><h3>Hub and sideband pins in one plug</h3><p>A USB 2.0 Hi-Speed hub, and UART, I2C, SWD, FDCAN, GPIO and ADC on the plug's SBU pins. The cable orientation is a setting: a flipped cable is one command, not re-plugging.</p></li>
-<li><h3>Power under control</h3><p>A VBUS switch up to 20 V and 5 A, off at power-up, a power meter, and a switch on the device's USB data lines. Guards in the firmware cut VBUS at a voltage, current or power limit.</p></li>
+<li><h3>Power under control</h3><p>A VBUS switch up to {{ <vh.fact id="vbus.voltage.max" /> }} and {{ <vh.fact id="operating.vbus-current.max" /> }}, off at power-up, a power meter, and a switch on the device's USB data lines. Guards in the firmware cut VBUS at a voltage, current or power limit.</p></li>
 <li><h3>Scriptable</h3><p>A CLI, <code>pw</code>, with a Rust library and a Python wheel behind it, and a CMSIS-DAP debug probe for probe-rs, OpenOCD and pyOCD.</p></li>
 </ol>
 <p class="v-muted">For bring-up, debugging, flashing and production test of devices with a USB-C port.</p>

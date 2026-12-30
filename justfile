@@ -27,17 +27,22 @@ default:
 
 # Serve with live reload on this PC's Tailscale address (AGENTS.md "Serve on the tailnet"), falling back to
 # 127.0.0.1 when Tailscale is down. An optional port, default the first free one from 1111
-serve *port:
+serve *port: facts
     uv run tools/serve.py {{ port }}
 
+# The product facts of /portwright into target/facts/portwright.json (AGENTS.md "Product facts"), from the portwright
+# and glossator commits pinned in data/portwright.toml; nothing to do when they are there already
+facts:
+    python3 tools/facts.py
+
 # Build into public/ (links and the site's own files checked first)
-build:
+build: facts
     zola check --skip-external-links
     zola build
 
 # The notify service's and its activator's tests pass, the site builds (Firefox for the browser check comes with `just install`), it passes the same live-build check `just live` runs (every file a type the site ships, no WordPress path, internal links resolve, deploy/redirects.map), every
 # page passes the browser checks, the brand files match vhrd_brand (when it is checked out here)
-test *args:
+test *args: facts
     zola --version | grep -qF "{{ zola_version }}" || { echo "zola {{ zola_version }} expected: just install"; exit 1; }
     cargo nextest run --workspace
     zola check --skip-external-links
@@ -47,12 +52,13 @@ test *args:
     python3 tools/test_page_stats.py
     python3 tools/test_check_live.py
     python3 tools/test_samples.py
+    python3 tools/test_page_facts.py
     uv run tools/check_pages.py
     if [ -d "{{ brand }}/web" ]; then diff -q "{{ brand }}/web/tokens.css" static/css/brand/tokens.css && diff -q "{{ brand }}/web/vhrd.css" static/css/brand/vhrd.css; else echo "note: {{ brand }} missing, brand files not compared"; fi
 
 # Every page in headless Chromium at phone, tablet and desktop widths, dark and light: no console errors, no sideways
 # scroll, theme toggle, keyboard tabs (needs chromium)
-check-browser:
+check-browser: facts
     uv run tools/check_pages.py
 
 # The same checks against a deployed preview (its full URL), with full-page screenshots at 390 and 1440 px into DIR
@@ -65,7 +71,7 @@ lint:
     git diff --check HEAD
     cargo fmt --check
     cargo clippy --workspace --all-targets --quiet -- -D warnings
-    PYTHONPYCACHEPREFIX="$(mktemp -d)" uv run --no-project python -m py_compile tools/wordmark.py tools/check_pages.py tools/samples.py tools/perf.py tools/fonts.py tools/check_live.py tools/notify_plan.py tools/test_notify_plan.py tools/mentions.py tools/term_capture.py tools/serve.py tools/og_images.py tools/og_version.py tools/page_stats.py tools/test_page_stats.py tools/test_check_live.py tools/test_samples.py scripts/render_boards.py
+    PYTHONPYCACHEPREFIX="$(mktemp -d)" uv run --no-project python -m py_compile tools/wordmark.py tools/check_pages.py tools/samples.py tools/perf.py tools/fonts.py tools/check_live.py tools/notify_plan.py tools/test_notify_plan.py tools/mentions.py tools/term_capture.py tools/serve.py tools/og_images.py tools/og_version.py tools/facts.py tools/page_facts.py tools/test_page_facts.py tools/page_stats.py tools/test_page_stats.py tools/test_check_live.py tools/test_samples.py scripts/render_boards.py
     uvx --from actionlint-py actionlint .github/workflows/deploy.yml
     uvx zizmor --offline .github/workflows/deploy.yml
 
@@ -82,14 +88,14 @@ install:
     uv run --with "playwright>=1.47" playwright install firefox
 
 # The front page's first screen on a slow phone (slow 4G, CPU / 4): requests, bytes, FCP, LCP, layout shift
-perf *args:
+perf *args: facts
     uv run tools/perf.py {{ args }}
 
 # Reading-metrics report per page (SITE-20 page-stats): words, reading time, the longest run between visual
 # breaks, paragraph and sentence length, images, headings, links, calls to action, code and Flesch reading
 # ease. A table for every page, or `just page-stats portwright/` for one page's detail; both also write
 # target/page-stats.json
-page-stats *args:
+page-stats *args: facts
     uv run tools/page_stats.py {{ args }}
 
 # Cut the Core subset out of each IBM Plex Latin1 face and update fonts.css (after a change to the Latin1 files)
@@ -117,7 +123,7 @@ og *args:
 # Build the live site for https://vhrd.tech/ into target/live: indexable (robots.txt allows it and names the sitemap,
 # every page has its canonical URL). WordPress is gone from vhrd.tech: its old paths (posts, /feed/, /product/,
 # /cart/, ...) redirect on the server (deploy/redirects.map), and nothing of WordPress may ship.
-live:
+live: facts
     rm -rf target/live
     zola check --skip-external-links
     zola build --base-url "https://vhrd.tech/" --output-dir target/live
@@ -137,13 +143,13 @@ check-live url="https://vhrd.tech":
 
 # The traces (draw with the scroll, both ways) and first clicks, in Chromium and Firefox, phones and desktops: the
 # local build by default, or a deployed site's URL (about 5 min; not part of `just test`)
-check-draw url="":
+check-draw url="": facts
     uv run tools/check_pages.py "{{ url }}" --only draw
 
 # Build a noindex preview for https://shadow.vhrd.tech/TOKEN/ into target/preview/TOKEN. TOKEN is the share link's
 # token, a fresh one per preview; the site is built for that base path, so it only works under that link. The
 # folder is then uploaded as it is by the share tool, which the last line prints.
-preview token:
+preview token: facts
     echo "{{ token }}" | grep -qE '^[A-Za-z0-9_-]+$' || { echo "token: letters, digits, - and _ only"; exit 1; }
     rm -rf "target/preview/{{ token }}"
     zola check --skip-external-links

@@ -41,7 +41,7 @@
 /* Tables from the datasheet. */
 .pw-h4 { font-size: 1rem; margin: 1.5rem 0 0.5rem; }
 .pw-spec { scroll-margin-top: 4.5rem; }
-.pw-note.pw-reset, .pw-table + .pw-note { margin-top: 1rem; }
+.pw-note.pw-reset, [data-group] + .pw-note { margin-top: 1rem; }
 .pw-nowrap { white-space: nowrap; }
 .pw-after { margin-top: 2rem; }
 .pw-after p { font-size: 0.9375rem; }
@@ -52,6 +52,10 @@
 .pw-params td.v-num { text-align: right; width: 7%; }
 .pw-params .pw-unit { font-family: var(--font-mono); white-space: nowrap; width: 6%; }
 .pw-notes { color: var(--muted); }
+/* A quantity (±8 kV) or a text across the number columns; a text without notes takes the whole row. */
+.pw-params .pw-value { text-align: center; }
+.pw-params .pw-text { text-align: left; }
+.pw-params .pw-qty { font-family: var(--font-mono); }
 
 /* On a phone a parameter row stacks: the name, then Min, Typ, Max with their labels, then the unit and notes. */
 @media (max-width: 40rem) {
@@ -63,6 +67,7 @@
   .pw-params td.v-num { text-align: left; width: auto; }
   .pw-params td.v-num:empty { display: none; }
   .pw-params td.v-num::before { content: attr(data-l); margin-right: 0.35em; font: 500 0.625rem/1.4 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .pw-params .pw-value { text-align: left; }
   .pw-params .pw-unit { width: auto; }
   .pw-params .pw-unit:empty { display: none; }
   .pw-params .pw-notes { flex: 1 0 100%; font-size: 0.8125rem; }
@@ -75,10 +80,10 @@
 @media (min-width: 48rem) { .pw-boards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .pw-header-pins td.v-num { width: 2.5rem; color: var(--muted); }
 .pw-pin { font-family: var(--font-mono); white-space: nowrap; box-shadow: inset 3px 0 0 var(--sig); }
-.pw-pin-bus { --sig: var(--signal-bus); }
+.pw-pin-io { --sig: var(--signal-bus); }
 .pw-pin-power { --sig: var(--signal-power); }
 .pw-pin-usb { --sig: var(--signal-usb); }
-.pw-pin-ctrl { --sig: var(--signal-ctrl); }
+.pw-pin-relay { --sig: var(--signal-ctrl); }
 .pw-pin-gnd { --sig: var(--line-strong); }
 
 /* FAQ: hairline rows, the question in the text colour, a plus that turns when open. */

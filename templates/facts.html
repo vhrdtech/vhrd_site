@@ -1,0 +1,107 @@
+{#- The product facts of Portwright (target/facts/portwright.json, `just facts`) as components. The document's format
+    is glossator's crates/glossator_facts/docs/export.md; the forms are drawn as the datasheet draws them (hw
+    b153_portwright/spec/datasheet/facts.typ). An id that is not in the document stops the build. -#}
+
+{% component vh.tbd() %}<span class="v-badge pw-tbd">tbd</span>{% endcomponent vh.tbd %}
+
+{#- A text in pieces: plain text, code, subscripts and inserted facts. A number has a real minus sign. -#}
+{% component vh.fact_spans(spans: array, number: bool = false) %}
+{%- for s in spans -%}
+{%- if s.kind == "code" -%}<code>{{ s.text }}</code>
+{%- elif s.kind == "subscript" -%}{{ s.base }}<sub>{{ s.sub }}</sub>
+{%- elif s.kind == "reference" -%}
+{%- if s.state == "tbd" -%}{{ <vh.tbd /> }}{%- else -%}{{ <vh.fact_spans spans={s.spans} number={s.field in ["min", "typ", "max", "value"]} /> }}{%- endif -%}
+{%- elif number -%}{{ s.text | replace(from="-", to="−") | replace(from="..", to=" to ") }}
+{%- else -%}{{ s.text }}{%- endif -%}
+{%- endfor -%}
+{% endcomponent vh.fact_spans %}
+
+{#- One value of a fact in running text, with its unit: {{ <vh.fact id="operating.vbus-current.max" /> }} gives 3 A. -#}
+{% component vh.fact(id: string) %}
+{%- set p = id | split(pat=".") -%}
+{%- set doc = load_data(path="target/facts/portwright.json") -%}
+{%- set found = false -%}
+{%- for g in doc.items %}{% if g.id == p[0] and g.kind == "group" %}{% for f in g.facts %}{% if f.name == p[1] and f[p[2]] -%}
+{%- set_global found = true -%}
+{%- set v = f[p[2]] -%}
+{%- if v.state == "tbd" -%}{{ <vh.tbd /> }}
+{%- elif p[2] == "value" -%}{{ v.text | replace(from="-", to="−") | replace(from="..", to=" to ") }}
+{%- elif p[2] == "text" -%}{{ <vh.fact_spans spans={v.spans} /> }}
+{%- else -%}{{ v.decimal | replace(from="-", to="−") }} {{ v.unit }}{%- endif -%}
+{%- endif %}{% endfor %}{% endif %}{% endfor -%}
+{%- if not found %}{{ throw(message="vh.fact: no fact " ~ id) }}{% endif -%}
+{% endcomponent vh.fact %}
+
+{#- One bound in its column: empty where nothing is stated, the tbd badge where it is owed. -#}
+{% component vh.fact_bound(fact: map, side: string) %}
+{%- set b = fact[side] -%}
+{%- if b %}{% if b.state == "tbd" %}{{ <vh.tbd /> }}{% else %}{{ b.decimal | replace(from="-", to="−") }}{% endif %}{% endif -%}
+{% endcomponent vh.fact_bound %}
+
+{#- The notes column: the conditions, the notes, how far the number is proven, and the tbd badge on a number that is
+    written but not decided. -#}
+{% component vh.fact_notes(fact: map) %}
+{%- set sep = "" -%}
+{%- for list in [fact.conditions.inherited, fact.conditions.own] %}{% for c in list -%}
+{{ sep }}at {% for s in c.spans %}{% if s.kind == "text" %}{{ s.text | replace(from=" in ", to=" ") | replace(from="..", to=" to ") }}{% else %}{{ <vh.fact_spans spans={[s]} /> }}{% endif %}{% endfor %}{% set_global sep = "; " -%}
+{%- endfor %}{% endfor -%}
+{%- for n in fact.notes %}{{ sep }}{{ <vh.fact_spans spans={n.spans} /> }}{% set_global sep = "; " %}{% endfor -%}
+{%- set status = fact.status.own or fact.status.inherited or "" -%}
+{%- if fact.form != "text" -%}
+{%- if status == "simulated" %}{{ sep }}<em>sim</em>{% set_global sep = "; " %}{% elif status in ["estimate", "calculated"] %}{{ sep }}{{ status }}{% set_global sep = "; " %}{% endif -%}
+{%- endif -%}
+{%- if fact.unsettled %}{{ sep }}{{ <vh.tbd /> }}{% endif -%}
+{% endcomponent vh.fact_notes %}
+
+{#- A group of facts as Parameter, Min, Typ, Max, Unit, Notes. A quantity (±8 kV, 4 Bd to 8 MBd) spans the three
+    number columns, a text also the unit, and the notes too where there are none. -#}
+{% component vh.fact_params(group: map) %}
+<table class="v-table pw-table pw-params">
+<thead><tr><th scope="col">Parameter</th><th scope="col">Min</th><th scope="col">Typ</th><th scope="col">Max</th><th scope="col">Unit</th><th scope="col">Notes</th></tr></thead>
+<tbody>{% for f in group.facts %}
+{%- set notes %}{{ <vh.fact_notes fact={f} /> }}{% endset -%}
+{%- set notes = notes | trim -%}
+<tr data-fact="{{ f.id }}"><th scope="row">{{ f.label }}</th>
+{%- if f.form == "limits" -%}
+<td class="v-num" data-l="Min">{{ <vh.fact_bound fact={f} side="min" /> }}</td><td class="v-num" data-l="Typ">{{ <vh.fact_bound fact={f} side="typ" /> }}</td><td class="v-num" data-l="Max">{{ <vh.fact_bound fact={f} side="max" /> }}</td><td class="pw-unit">{{ f.unit }}</td><td class="pw-notes">{{ notes | safe }}</td>
+{%- elif f.form == "value" -%}
+{%- set unit = f.unit or "" -%}
+{%- if f.value.state == "tbd" -%}
+<td class="pw-value pw-qty" colspan="3">{{ <vh.tbd /> }}</td><td class="pw-unit">{{ unit }}</td>
+{%- else -%}
+{%- set shown = f.value.text | replace(from="-", to="−") -%}
+{%- if f.value.written == "range" or not unit -%}
+<td class="pw-value pw-qty" colspan="3">{{ shown | replace(from="..", to=" to ") }}</td><td class="pw-unit"></td>
+{%- else -%}
+<td class="pw-value pw-qty" colspan="3">{{ shown | replace(from=" " ~ unit, to="") }}</td><td class="pw-unit">{{ unit }}</td>
+{%- endif -%}
+{%- endif -%}
+<td class="pw-notes">{{ notes | safe }}</td>
+{%- else -%}
+<td class="pw-value{% if not notes %} pw-text{% endif %}" colspan="{% if notes %}4{% else %}5{% endif %}">{% if f.text.state == "tbd" %}{{ <vh.tbd /> }}{% else %}{{ <vh.fact_spans spans={f.text.spans} /> }}{% endif %}</td>{% if notes %}<td class="pw-notes">{{ notes | safe }}</td>{% endif %}
+{%- endif -%}
+</tr>{% endfor %}</tbody>
+</table>
+{% endcomponent vh.fact_params %}
+
+{#- A table of facts as it is written. `pins` is the pinout look: the number first, then the signal on a bar in the
+    colour of its `kind`, a column that is not shown itself. `empty` stands in a cell without a value. -#}
+{% component vh.fact_table(id: string, pins: bool = false, cls: string = "pw-kv", empty: string = "") %}
+{%- set doc = load_data(path="target/facts/portwright.json") -%}
+{%- set found = false -%}
+{%- for t in doc.items %}{% if t.id == id and t.kind == "table" %}{% set_global found = true -%}
+<table class="v-table pw-table {{ cls }}"><thead><tr>{% for c in t.columns %}{% if c.name != "kind" %}<th scope="col">{{ c.heading }}</th>{% endif %}{% endfor %}</tr></thead>
+<tbody>{% for r in t.rows %}<tr data-fact="{{ r.id }}">
+{%- set_global kind = "" -%}
+{%- for c in t.columns %}{% if c.name == "kind" %}{% set_global kind = " pw-pin-" ~ r.cells[loop.index0].word %}{% endif %}{% endfor -%}
+{%- for c in t.columns %}{% if c.name != "kind" -%}
+{%- set cell = r.cells[loop.index0] -%}
+{%- set head = (pins and loop.index0 == 1) or (not pins and loop.first) -%}
+{%- if head %}<th scope="row"{% if pins %} class="pw-pin{{ kind }}"{% endif %}>{% else %}<td{% if pins and loop.first %} class="v-num"{% elif c.type == "value" %} class="pw-nowrap"{% endif %}>{% endif -%}
+{%- if not cell %}{{ empty }}{% elif cell.state == "tbd" %}{{ <vh.tbd /> }} {{ cell.unit or "" }}{% elif cell.type == "text" %}{{ <vh.fact_spans spans={cell.spans} /> }}{% elif cell.type == "integer" %}{{ cell.value }}{% elif cell.type == "one-of" %}{{ cell.word }}{% else %}{{ cell.text | replace(from="-", to="−") | replace(from="..", to=" to ") }}{% endif -%}
+{%- if head %}</th>{% else %}</td>{% endif -%}
+{%- endif %}{% endfor -%}
+</tr>{% endfor %}</tbody></table>
+{%- endif %}{% endfor -%}
+{%- if not found %}{{ throw(message="vh.fact_table: no table " ~ id) }}{% endif -%}
+{% endcomponent vh.fact_table %}
