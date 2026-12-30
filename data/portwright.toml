@@ -15,7 +15,7 @@ not_shown = [
 
 [source]
 portwright_repo = "https://github.com/vhrdtech/portwright"
-portwright_commit = "c4bd532e5c6b3293c4a190c407c2dc15fa494dbe"
+portwright_commit = "94d2b298fb6a3475d9e77a9a8f076729072e2929"
 glossator_repo = "https://github.com/romixlab/glossator"
 glossator = "v0.2.0"
 glossator_commit = "9ebde552ed230e49cd58df3ecafa0fec05090743"
