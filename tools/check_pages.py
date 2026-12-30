@@ -48,6 +48,8 @@ them, and the CSS every page carries stays under SHARED_CSS_KB (Firefox's first 
 The mail links' pages /notify/confirm/ and /notify/remove/ (also only against the local build, the service's answers
 stubbed): the token after '#' fills the form, each answer shows its message; without JavaScript the token field shows.
 They are the orphan rule's exception: noindex, out of the site map, and only our mail links to them.
+Product facts (only against the local build): /portwright shows every group, table, fact and pin of the facts export with
+its values, units, notes and status, or data/portwright.toml says that it does not (tools/page_facts.py).
 With --shots, writes a full-page screenshot per width in dark (traces shown drawn: reduced motion), and /software's
 at each terminal width in both themes, and each terminal figure on its own.
 """
@@ -58,6 +60,7 @@ import functools
 import gzip
 import html.parser
 import http.server
+import json
 import os
 import re
 import shutil
@@ -75,6 +78,7 @@ from urllib.parse import urljoin, urlsplit
 from playwright.sync_api import sync_playwright
 
 import mentions
+import page_facts
 import samples
 
 PAGES = ["", "portwright/", "pinsmith/", "can/", "software/", "open-source/", "lab/", "work/", "services/", "about/", "shop/",
@@ -1125,6 +1129,15 @@ def check_css(out):
     return failures
 
 
+def check_facts(out):
+    """/portwright against the product facts it was built from."""
+    root = Path(__file__).resolve().parent.parent
+    facts = json.loads((root / "target/facts/portwright.json").read_text())
+    own = tomllib.loads((root / "data/portwright.toml").read_text())
+    return [f"portwright/: {p}" for p in
+            page_facts.problems((out / "portwright/index.html").read_text(), facts, own["not_shown"])]
+
+
 def check_links(base):
     """Walk the site from the front page by its links: every internal href ends in '/' when it names a page and
     answers 200 without a redirect, and every page of the site map is reached (no orphan pages)."""
@@ -1339,6 +1352,7 @@ def main():
     failures = check_links(base)
     if out is not None:
         failures += check_css(out)
+        failures += check_facts(out)
 
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=a.chromium)

@@ -30,7 +30,7 @@ env:
   DEPLOY_PORT: "7722"
   DEPLOY_USER: ci-site
   NOTIFY_USER: ci-notify
-  # the notify service's toolchain; a bump is a commit here, checked with `just test` on that version first
+  # the toolchain of the notify service and of glossator, which exports the product facts; a bump is a commit here, checked with `just test` on that version first
   RUST_TOOLCHAIN: "1.99.1"
   MUSL: x86_64-unknown-linux-musl
 
@@ -38,7 +38,7 @@ jobs:
   build:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       contents: read
     outputs:
@@ -56,6 +56,13 @@ jobs:
           echo "${ZOLA_SHA256}  $RUNNER_TEMP/zola.tar.gz" | sha256sum -c -
           tar xzf "$RUNNER_TEMP/zola.tar.gz" -C "$RUNNER_TEMP" zola
           "$RUNNER_TEMP/zola" --version
+
+      # /portwright shows the product facts of the portwright repo: glossator, built here at its pinned commit, exports
+      # them from the pinned portwright commit (both in data/portwright.toml, both repos public, so no token).
+      - name: Export the product facts (pinned)
+        run: |
+          rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
+          RUSTUP_TOOLCHAIN="$RUST_TOOLCHAIN" python3 tools/facts.py
 
       # The same as `just live`, with the footer stamp the justfile would set.
       - name: Build the live site

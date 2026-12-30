@@ -28,6 +28,7 @@ vhrd.tech, a static site built with Zola: Markdown in `content/`, Tera templates
 - `.github/workflows/deploy.yml`: the only way the site and the notify service reach vhrd.tech ("Deploy" below); `.github/deploy/known_hosts` pins the server's host key. `tools/check_live.py` checks a live build before upload and the site after it. `tools/notify_plan.py` decides whether a run ships the notify service.
 - `data/term/`: the terminal captures on /software (`captures.toml`, and per capture the screen as HTML and its TOML), recorded by `tools/term_capture.py` (`just captures`, "Terminal captures" below) and shown by `vh.term`. Never edited by hand. `tools/term/units_demo` is the crate behind the exact_units compile error, `tools/term/ww_evolution` the API behind the evolution check.
 - `data/links.toml`: our projects' names and where a mention leads (a page, a card on /open-source or a repo). `vh.ref` and `vh.linkify` read it, and `tools/mentions.py` (in the browser check) fails a page whose first mention of a name is not a link.
+- `data/portwright.toml`: what is /portwright's own: the tabs and which facts are in each, the notes under the titles, the datasheet edition its copy was read against, and the commits its facts come from ("Product facts" below). `templates/facts.html` draws the facts.
 - `data/stack.toml`: the open-source crates in their /open-source order (layer, logos per theme, code sample, which are on crates.io); `front = true` puts one on the front page too. `partials/crate-stack.html` draws them for both pages, `templates/open-source.html` is the /open-source page. `data/repos.toml`: every other repository on /open-source, by area (`partials/repo-list.html`); its head names the repos left off and why.
 
 ## Brand and fonts
@@ -87,6 +88,17 @@ Images go under `static/img/boards/` (board renders) and `static/img/lab/` (lab 
 - `tools/term/ww_evolution` is behind the evolution check: wire_weaver's blinky_api example with its 0.1.0 snapshot, edited once in a compatible way and once in a breaking way, both bumped to 0.1.1.
 - `steps` in captures.toml runs several commands on one screen, each on its own prompt line.
 - `show` keeps a file the run read (`data/term/ID.src`, the source the exact_units error comes from), and `vh.term` shows it above the output, with the line the compiler points at (`--> FILE:LINE`) marked.
+
+## Product facts
+
+Every value, unit, note and pin of Portwright on the site comes from `spec/*.kdl` in the [portwright](https://github.com/vhrdtech/portwright) repository, the source the datasheet reads too. No number of a table is typed here.
+
+- **How they get here.** `just facts` (`tools/facts.py`) runs [glossator](https://github.com/romixlab/glossator)'s `facts export` and writes `target/facts/portwright.json`, never committed. Its format is glossator's `crates/glossator_facts/docs/export.md`. Every recipe that builds the site runs it first, and so does the build job of the Deploy workflow. Both repositories are public, so no token is needed.
+- **Pinned.** `[source]` in `data/portwright.toml` names the portwright commit and the glossator commit. The first run builds glossator (about a minute, needs Rust); with the document of these pins in place, a run does nothing and needs no network. A bare `zola build` or `zola serve` works only after `just facts`.
+- **To take new facts:** change them in portwright's `spec/`, move `portwright_commit`, read the page's copy and FAQ against the new datasheet, and move `datasheet` with it.
+- **In a table:** `vh.fact_params` (a group: Min, Typ, Max) and `vh.fact_table` (pins, modes) in `templates/facts.html`, drawn as the datasheet draws them.
+- **In running text:** `{{ <vh.fact id="operating.vbus-current.max" /> }}` gives "3 A". Use it for every number that is a fact of its own. An unknown id stops the build.
+- **Checked.** The browser check compares the page with the export (`tools/page_facts.py`): a fact without a row, a value in the wrong column, a lost note, or a group that is neither shown nor in `not_shown` fails it.
 
 ## Board renders
 
@@ -388,6 +400,7 @@ per page (no blog, no articles), so `author` is the same for every page and ther
 
 ```sh
 just install          # Zola 0.23.6 into ~/.local/bin
+just facts            # the product facts of /portwright, at the commits pinned in data/portwright.toml ("Product facts" above)
 just serve [PORT]     # live reload on this PC's Tailscale address ("Serve on the tailnet" below)
 just test             # the notify service's tests, zola check, build, browser check of every page, brand files match vhrd_brand
 just lint             # git diff --check, rustfmt and clippy, the tools parse
@@ -528,7 +541,7 @@ Interest in the site is judged from the web server's own access log, with GoAcce
 
 https://vhrd.tech/ and its notify service are deployed from GitHub Actions, by hand: the Deploy workflow (`.github/workflows/deploy.yml`) on main. `just deploy` starts it with `gh`, or Actions > Deploy vhrd.tech > Run workflow. One run ships both, the service first, and the service only when it changed since its live release (`-f notify=true` forces it); how the service's part works is in "Notify service", "How it is deployed".
 
-1. **Build** (no secrets, two jobs): the notify service as a static binary (job `build-notify`), and the site (job `build`). Zola at the pinned version, checked by sha256, builds the live site as `just live` does. `tools/check_live.py built` stops it on a file type the site doesn't ship (PNG sources, manifests, PHP), a symlink, a WordPress path (wp-*, /cart/, /product/, ...), a redirect in `deploy/redirects.map` that leads nowhere or hides a page, a noindex build or a wrong footer stamp.
+1. **Build** (no secrets, two jobs): the notify service as a static binary (job `build-notify`), and the site (job `build`). `tools/facts.py` exports the product facts at their pinned commits ("Product facts" above). Zola at the pinned version, checked by sha256, builds the live site as `just live` does. `tools/check_live.py built` stops it on a file type the site doesn't ship (PNG sources, manifests, PHP), a symlink, a WordPress path (wp-*, /cart/, /product/, ...), a redirect in `deploy/redirects.map` that leads nowhere or hides a page, a noindex build or a wrong footer stamp.
 2. **No approval gate**: the deploy job's `environment: production` key scopes it to that environment's secrets (`NOTIFY_SSH_KEY`, `DEPLOY_SSH_KEY`) and names the run's URL; the environment has no required reviewers configured, so the job runs straight through once started, with no pause for anyone to approve it. Its first step refuses anyone not listed in the repository variable `DEPLOY_ACTORS`.
 3. **Upload**: only while the run's commit is still the head of main, so a re-run of an old run cannot roll the site back. Rollback is a revert commit. The notify release goes first, as `ci-notify` with the environment secret `NOTIFY_SSH_KEY`, and the run waits until https://vhrd.tech/api/notify answers from it; a release the server refuses or rolls back stops the run here. When the service was not shipped, the live release the build found must still answer, or the run stops here too. Then the site: rsync over SSH to `ci-site@vhrd.tech` on port 7722, with the build's sha256 checked first. The key is the environment secret `DEPLOY_SSH_KEY`, and the host key is the one in `.github/deploy/known_hosts`. New files land beside the old ones and are renamed into place at the end, and removed pages go after that.
 4. **Check**: the front page shows the new stamp, a second page, a stylesheet and a script answer 200, one old WordPress path per redirect rule answers its 301 and a missing path gets the site's 404 page (`tools/check_live.py site`). `just check-live` adds every page of the sitemap, every path in `deploy/old-urls.txt` and every link in `deploy/golden-links.txt`.

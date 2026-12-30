@@ -1,5 +1,5 @@
 {#- Portwright (B153) overview for /portwright: a redraw of the datasheet's overview() (hw b153_portwright/spec/diagrams/
-    b153_diagrams.typ, Preview 0.3, rev B), same blocks and the same nets, in the site's look: hairline blocks, the MCU
+    b153_diagrams.typ, rev B), same blocks and the same nets, in the site's look: hairline blocks, the MCU
     in the brand red, nets in the signal colours. Uses the .bd styles of site.css; the legend is in portwright.css. -#}
 <svg class="bd bd-overview" viewBox="0 0 720 400" role="img" aria-labelledby="ov-title ov-desc" focusable="false">
 <title id="ov-title">Portwright block diagram</title>
@@ -40,7 +40,7 @@
   <text x="660" y="194" text-anchor="middle" class="bd-sub">USB-C</text>
   <text x="660" y="208" text-anchor="middle" class="bd-sub">PLUG</text>
   <text x="510" y="46" text-anchor="middle">VBUS SWITCH</text>
-  <text x="510" y="62" text-anchor="middle" class="bd-sub">20 V / 5 A · V/I METER</text>
+  <text x="510" y="62" text-anchor="middle" class="bd-sub">{{ <vh.fact id="vbus.voltage.max" /> }} / {{ <vh.fact id="operating.vbus-current.max" /> }} · V/I METER</text>
   <text x="360" y="130" text-anchor="middle">2.54 MM HEADER</text>
   <text x="360" y="146" text-anchor="middle" class="bd-sub">4 IO (±20 V), USB</text>
   <text x="360" y="160" text-anchor="middle" class="bd-sub">RELAY, 3.3 V, VBUS_SW</text>
