@@ -4,7 +4,7 @@
 
 ### Added
 
-- Short links: a line in `data/redirects.toml` makes vhrd.tech/NAME lead to another site; /berc is the first (SITE-23 short-links).
+- Short links: a line in `data/redirects.toml` makes vhrd.tech/NAME lead to another site: /berc, /exact, /lr, /spl, /tape, /ww (SITE-23 short-links).
 - /portwright takes every value and pin from the portwright repository's fact files, exported at build time (SITE-21 product-facts).
 - FAQ on /portwright: what protects against too much current (SITE-11 portwright-page).
 

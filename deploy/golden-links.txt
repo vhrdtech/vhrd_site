@@ -16,3 +16,8 @@
 /software/
 /work/
 /berc/
+/exact/
+/lr/
+/spl/
+/tape/
+/ww/
