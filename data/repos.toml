@@ -700,16 +700,18 @@ source = "README"
 fence = "sh"
 wide = 80
 code = '''
-berc check hw/board
-    # findings worst first, and the checks
-    # that could not run and why
+berc check examples/sensor_node
+    # mistakes on purpose; findings worst
+    # first, and the checks that could not
+    # run and why
 berc explain I2C-3
     # what a check catches, why it
     # matters, how to fix it
 '''
 code_wide = '''
-berc check hw/board                  # findings worst first, and
-                                     # the checks that could not run and why
+berc check examples/sensor_node      # mistakes on purpose; findings worst
+                                     # first, and the checks that could not
+                                     # run and why
 berc explain I2C-3                   # what a check catches, why it matters,
                                      # how to fix it
 '''
