@@ -1,0 +1,9 @@
+# Short addresses on vhrd.tech that lead to another site: one line per link, `name = "https://..."`.
+# `berc = "https://berc.vhrd.tech/"` makes https://vhrd.tech/berc lead to https://berc.vhrd.tech/.
+#
+# A name may have a slash ("docs/can"). It must not be a page of this site: the build stops if it is.
+# tools/redirects.py writes the page of each link into the build (AGENTS.md "Short links"); a deploy publishes them.
+# Old paths that lead to a page of this site are in deploy/redirects.map.
+
+[links]
+berc = "https://berc.vhrd.tech/"

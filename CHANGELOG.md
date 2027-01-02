@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Short links: a line in `data/redirects.toml` makes vhrd.tech/NAME lead to another site; /berc is the first (SITE-23 short-links).
+
 ## [0.1.1] - 2026-12-10
 
 ### Added

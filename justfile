@@ -42,10 +42,12 @@ test *args:
     cargo nextest run --workspace
     zola check --skip-external-links
     zola build --output-dir target/test --force
+    python3 tools/redirects.py target/test
     python3 tools/check_live.py built target/test --stamp "$VHRD_GIT"
     python3 tools/test_notify_plan.py
     python3 tools/test_page_stats.py
     python3 tools/test_check_live.py
+    python3 tools/test_redirects.py
     python3 tools/test_samples.py
     uv run tools/check_pages.py
     if [ -d "{{ brand }}/web" ]; then diff -q "{{ brand }}/web/tokens.css" static/css/brand/tokens.css && diff -q "{{ brand }}/web/vhrd.css" static/css/brand/vhrd.css; else echo "note: {{ brand }} missing, brand files not compared"; fi
@@ -121,6 +123,7 @@ live:
     rm -rf target/live
     zola check --skip-external-links
     zola build --base-url "https://vhrd.tech/" --output-dir target/live
+    python3 tools/redirects.py target/live
     python3 tools/check_live.py built target/live --stamp "$VHRD_GIT"
     @echo "built https://vhrd.tech/ ($VHRD_GIT) in target/live"
 
