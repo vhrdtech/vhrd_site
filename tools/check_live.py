@@ -15,6 +15,7 @@ vhrd.tech:
 - no top-level name is a WordPress path (wp-*, *.php, /cart/, /product/, /feed/, ...): WordPress is gone, its paths
   redirect, and nothing of it ever ships;
 - the redirects (deploy/redirects.map, as `redirects` checks them);
+- each short link of data/redirects.toml has its page (tools/redirects.py);
 - it is the indexable build (robots.txt allows, no page but the mail links' says noindex) and the sitemap names
   https://vhrd.tech/;
 - with --stamp, the front page's footer stamp is that hash;
@@ -43,6 +44,7 @@ like the map). The twitter:image URL answers Telegram's own User-Agent and a bro
 Twitterbot with the PNG, also with Vary: User-Agent. Every one of those answers also carries the Cache-Control
 deploy/nginx-og-location.conf's two locations add (an exact location drops the server's own, so both locations
 repeat it). `built` has already checked the rest against the map, and rsync sets the same modes on every file.
+Each short link's page is fetched too.
 With --full, every page of the sitemap, every old path and every golden link too.
 """
 
@@ -53,6 +55,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+import redirects as short
 from og_version import og_version
 
 REQUIRED = ["index.html", "404.html", "robots.txt", "sitemap.xml"]
@@ -104,6 +107,7 @@ def built(folder, stamp):
         if WORDPRESS.match(top.name):
             problems.append(f"{top.name}: a WordPress path; nothing of WordPress ships")
     problems += redirects(folder)
+    problems += short_links(folder)
     robots = (folder / "robots.txt").read_text() if (folder / "robots.txt").is_file() else ""
     if re.search(r"^Disallow:\s*/\s*$", robots, re.M):
         problems.append("robots.txt disallows everything: a preview build, not the live one")
@@ -279,6 +283,12 @@ def redirects(folder):
     return problems
 
 
+def short_links(folder):
+    """The short links of data/redirects.toml whose page the build lacks (tools/redirects.py did not run)."""
+    return [f"{short.LINKS.name}: /{name} does not lead to {url} in this build" for name, url in short.links().items()
+            if not page_at(folder, name) or (folder / name / "index.html").read_text() != short.page(url)]
+
+
 def has_anchor(folder, path, anchor):
     """Whether the page at path has an element with that id. A redirect keeps the link's #fragment (nginx's
     Location has none, so the browser carries it over), so the fragment must exist on the page it lands on."""
@@ -365,6 +375,11 @@ def site(base, folder, stamp, full=False):
             print(f"{status} {url}")
             if status != 200:
                 problems.append(f"{url}: {status}")
+    for name, target in short.links().items():
+        status, body = fetch(f"{base}{name}/")
+        print(f"{status} {base}{name}/ leads to {target}")
+        if status != 200 or body != short.page(target):
+            problems.append(f"{base}{name}/: {status}, does not lead to {target}")
     rules = redirect_map()
     golden = [link.partition("#")[0] for link in golden_paths()]
     for path in dict.fromkeys(old_paths() + golden if full else one_per_rule(old_paths() + golden, rules)):

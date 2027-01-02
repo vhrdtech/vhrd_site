@@ -47,10 +47,12 @@ test *args: facts
     cargo nextest run --workspace
     zola check --skip-external-links
     zola build --output-dir target/test --force
+    python3 tools/redirects.py target/test
     python3 tools/check_live.py built target/test --stamp "$VHRD_GIT"
     python3 tools/test_notify_plan.py
     python3 tools/test_page_stats.py
     python3 tools/test_check_live.py
+    python3 tools/test_redirects.py
     python3 tools/test_samples.py
     python3 tools/test_page_facts.py
     uv run tools/check_pages.py
@@ -127,6 +129,7 @@ live: facts
     rm -rf target/live
     zola check --skip-external-links
     zola build --base-url "https://vhrd.tech/" --output-dir target/live
+    python3 tools/redirects.py target/live
     python3 tools/check_live.py built target/live --stamp "$VHRD_GIT"
     @echo "built https://vhrd.tech/ ($VHRD_GIT) in target/live"
 

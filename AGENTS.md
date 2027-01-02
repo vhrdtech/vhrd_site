@@ -563,6 +563,10 @@ location / { try_files $uri $uri/ =404; }
 - **A new host key** is a reviewed commit to `.github/deploy/known_hosts`, after its fingerprint is checked on the server.
 - **The workflow** passes actionlint and zizmor (`just lint`). Actions are pinned to commit SHAs, and a version bump updates the SHA and its comment together.
 
+## Short links
+
+`data/redirects.toml` holds the addresses that lead away from this site: `berc = "https://berc.vhrd.tech/"` makes vhrd.tech/berc lead there. A new link is one line there and a deploy; the server needs no change. `tools/redirects.py` writes a page per link into the live build, which sends the browser on at once. It stops the build on a bad address and on a name that is already a page or an old path. These are pages, not HTTP 301s: a program that reads the address without following the page sees a 200. Redirects to a page of this site stay in `deploy/redirects.map`.
+
 ## Conventions
 
 - **Colours only through tokens** (`var(--accent)`, `var(--signal-usb)`), never hex values in templates or `site.css`. The brand red is used sparingly: one word of the hero headline, the main button, the wordmark, the MCU in diagrams, figure corner marks and the Highlights group on /open-source. Headlines are in the text colour. Power is orange, never red.
