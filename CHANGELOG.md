@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2027-01-02
+
 ### Added
 
 - Short links: a line in `data/redirects.toml` makes vhrd.tech/NAME lead to another site: /berc, /exact, /lr, /spl, /tape, /ww (SITE-23 short-links).
